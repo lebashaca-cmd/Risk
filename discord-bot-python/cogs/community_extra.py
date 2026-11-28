@@ -7,6 +7,7 @@ from discord.ext import commands, tasks
 
 from utils.helpers import NO_MENTIONS, explain_error
 from utils.store import JsonStore
+from utils.variables import expand
 
 MONTH_DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -329,7 +330,7 @@ class CommunityExtra(commands.Cog):
         if not text:
             await ctx.reply("No rules have been set. Staff can use `!setrules`.", mention_author=False)
             return
-        await ctx.reply(embed=discord.Embed(title=f"Rules for {ctx.guild.name}", description=text, color=discord.Color.light_grey()), mention_author=False, allowed_mentions=NO_MENTIONS)
+        await ctx.reply(embed=discord.Embed(title=f"Rules for {ctx.guild.name}", description=expand(text, member=ctx.author, guild=ctx.guild, channel=ctx.channel)[:4000], color=discord.Color.light_grey()), mention_author=False, allowed_mentions=NO_MENTIONS)
 
     # Verify button
     @commands.command(name="verifysetup")

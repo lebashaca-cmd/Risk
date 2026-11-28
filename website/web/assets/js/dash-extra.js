@@ -117,7 +117,7 @@ export const responders = (draft, meta, changed) => {
                 changed();
             });
             const embed = toggle("Send as an embed", "Uses your VIP colour.", item.embed, (v) => { item.embed = v; changed(); });
-            list.appendChild(h("div", { class: "dash-card" }, textInput("Trigger", item.trigger, (v) => { item.trigger = v; changed(); }, { max: 60, placeholder: "for example: server ip" }), selectInput("When to reply", MATCHES, item.match, (v) => { item.match = v; changed(); }), textArea("Reply", item.reply, (v) => { item.reply = v; changed(); }, { max: 500, rows: 3, hint: "You can use {user}, {server}, {server.members}, {choose:a|b} and 40 more variables (see the docs). Risk waits 10 seconds before repeating a reply." }), meta.vip ? embed : h("div", {}, lockControls(embed, true), h("p", { class: "dash-hint" }, vipBadge(), " Embed replies are for VIP servers.")), h("div", { class: "dash-card-actions" }, remove)));
+            list.appendChild(h("div", { class: "dash-card" }, textInput("Trigger", item.trigger, (v) => { item.trigger = v; changed(); }, { max: 60, placeholder: "for example: server ip" }), selectInput("When to reply", MATCHES, item.match, (v) => { item.match = v; changed(); }), textArea("Reply", item.reply, (v) => { item.reply = v; changed(); }, { max: 500, rows: 3, variables: meta.variables, hint: "Type { to find a variable. Risk waits 10 seconds before repeating a reply." }), meta.vip ? embed : h("div", {}, lockControls(embed, true), h("p", { class: "dash-hint" }, vipBadge(), " Embed replies are for VIP servers.")), h("div", { class: "dash-card-actions" }, remove)));
         });
     };
     const add = h("button", { type: "button", class: "btn btn-quiet btn-small" }, "Add an auto-reply");
@@ -144,7 +144,7 @@ export const customcmds = (vip) => (draft, meta, changed) => {
             case "text":
                 return textArea(f.label, String(value), (v) => set(v), { max: 1900, rows: 3, variables: meta.variables, hint: f.hint ?? "Type { to find a variable." });
             case "name":
-                return textInput(f.label, String(value), (v) => set(v), { max: 200, hint: f.hint ?? "Variables like {arg1} and {user} work here." });
+                return textInput(f.label, String(value), (v) => set(v), { max: 200, variables: meta.variables, hint: f.hint ?? "Type { to find a variable." });
             case "number":
                 return numberInput(f.label, Number(value), (v) => set(v), f.min ?? 0, f.max ?? 1000, 1, f.hint);
             case "bool":
@@ -362,7 +362,7 @@ export const music = (draft, meta, changed) => {
     return [
         group("Equalizer", "Drag a band up to boost it or down to cut it. Low bands are bass, middle bands are voices, high bands are treble. The bars and curve show the shape you set, not the live song. Anything you save applies right away to music that's already playing.", status, chips, stage),
         group("Bass and effects", "Bass adds extra boost to the lowest bands on top of the equalizer.", slider("Bass boost", draft.bass, 0, 100, 5, (v) => `${v}%`, (v) => { draft.bass = v; changed(); }), slider("Speed", draft.speed, 0.5, 2, 0.05, (v) => `${v.toFixed(2)}x`, (v) => { draft.speed = v; changed(); }), slider("Pitch", draft.pitch, 0.5, 2, 0.05, (v) => `${v.toFixed(2)}x`, (v) => { draft.pitch = v; changed(); }), toggle("8D audio", "The sound slowly circles your head. Best in headphones.", draft.rotation, (v) => { draft.rotation = v; changed(); }), toggle("Karaoke", "Tries to remove the singer's voice.", draft.karaoke, (v) => { draft.karaoke = v; changed(); })),
-        group("Player", "Where the player starts each time Risk joins a voice channel. Anyone in the channel can still change these with chat commands while music plays.", numberInput("Default volume", draft.volume, (v) => { draft.volume = v; changed(); }, 1, 150, 1, "1 to 150. Above 100 can sound distorted."), selectInput("DJ role", roles, draft.dj ?? "", (v) => { draft.dj = v === "" ? null : v; changed(); }, "People with Manage Server can always control the music."), toggle("Send a message when a new song starts", "Posts the song in the channel where !play was used.", draft.announce, (v) => { draft.announce = v; changed(); })),
+        group("Player", "Where the player starts each time Risk joins a voice channel. Anyone in the channel can still change these with chat commands while music plays.", numberInput("Default volume", draft.volume, (v) => { draft.volume = v; changed(); }, 1, 150, 1, "1 to 150. Above 100 can sound distorted."), selectInput("DJ role", roles, draft.dj ?? "", (v) => { draft.dj = v === "" ? null : v; changed(); }, "People with Manage Server can always control the music."), toggle("Send a message when a new song starts", "Posts the song in the channel where !play was used.", draft.announce, (v) => { draft.announce = v; changed(); }), toggle("Show the song in the voice channel status", "Sets the line under the voice channel's name to what's playing and clears it when the music stops. Risk needs the Set Voice Channel Status permission.", draft.status, (v) => { draft.status = v; changed(); })),
     ];
 };
 // Announcements (VIP)
@@ -383,7 +383,7 @@ export const announcements = (vip) => (draft, meta, changed) => {
                 changed();
             });
             const channels = [{ value: "", label: "Pick a channel" }, ...meta.channels.map((c) => ({ value: c.id, label: `#${c.name}`, disabled: !c.canSend }))];
-            list.appendChild(h("div", { class: "dash-card" }, selectInput("Channel", channels, item.channel ?? "", (v) => { item.channel = v === "" ? null : v; changed(); }), numberInput("Repeat every (minutes)", item.everyMinutes, (v) => { item.everyMinutes = v; changed(); }, 5, 43200, 5, "From 5 minutes to 30 days. 60 is hourly, 1440 is daily."), textArea("Message", item.text, (v) => { item.text = v; changed(); }, { max: 1500, rows: 3 }), toggle("Running", "Switch off to pause it without deleting it.", item.on, (v) => { item.on = v; changed(); }), h("div", { class: "dash-card-actions" }, remove)));
+            list.appendChild(h("div", { class: "dash-card" }, selectInput("Channel", channels, item.channel ?? "", (v) => { item.channel = v === "" ? null : v; changed(); }), numberInput("Repeat every (minutes)", item.everyMinutes, (v) => { item.everyMinutes = v; changed(); }, 5, 43200, 5, "From 5 minutes to 30 days. 60 is hourly, 1440 is daily."), textArea("Message", item.text, (v) => { item.text = v; changed(); }, { max: 1500, rows: 3, variables: meta.variables, hint: "Type { to find a variable. Variables fill in each time it posts." }), toggle("Running", "Switch off to pause it without deleting it.", item.on, (v) => { item.on = v; changed(); }), h("div", { class: "dash-card-actions" }, remove)));
         });
     };
     const add = h("button", { type: "button", class: "btn btn-quiet btn-small" }, "Add an announcement");
