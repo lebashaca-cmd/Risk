@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T21:38:10+00:00",
+  "generatedAt": "2026-11-28T23:30:30+00:00",
   "prefixes": [
     "!",
     "?",
@@ -5074,7 +5074,7 @@
       "name": "welcome",
       "kind": "prefix",
       "category": "Welcome",
-      "description": "Greets new members in a channel. Write New_user where the name goes. Put {embed} at the start and the end to send it as an embed.",
+      "description": "Greets new members in a channel. Write New_user or {user} where the name goes. Put {embed} at the start and the end to send it as an embed.",
       "examples": [
         "#channel {embed} Welcome New_user to Risk {embed}"
       ],
