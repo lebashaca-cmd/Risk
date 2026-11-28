@@ -131,7 +131,7 @@ const welcome: Renderer<"welcome"> = (draft, meta, changed) => {
     if (!draft.enabled) return;
     join.append(
       channelSelect("Welcome channel", meta, draft.channel, (v) => { draft.channel = v; changed(); }, "Choose a channel"),
-      textArea("Welcome message", draft.text, (v) => { draft.text = v; changed(); }, { max: 1500, hint: "Write New_user where the member should be mentioned. Put {embed} at the start and the end to send it as an embed. Variables like {server}, {server.members} and {ordinal} work too." }),
+      textArea("Welcome message", draft.text, (v) => { draft.text = v; changed(); }, { max: 1500, variables: meta.variables, hint: "Write New_user where the member should be mentioned. Type { to find a variable. Put {embed} at the start and the end to send it as an embed." }),
     );
   };
   const drawLeave = (): void => {
@@ -139,7 +139,7 @@ const welcome: Renderer<"welcome"> = (draft, meta, changed) => {
     if (!draft.leaveEnabled) return;
     leave.append(
       channelSelect("Leave channel", meta, draft.leaveChannel, (v) => { draft.leaveChannel = v; changed(); }, "Choose a channel"),
-      textArea("Leave message", draft.leaveText, (v) => { draft.leaveText = v; changed(); }, { max: 1500, hint: "Write New_user where the member's name should go. Put {embed} at the start and the end to send it as an embed. Variables like {server} and {server.members} work too." }),
+      textArea("Leave message", draft.leaveText, (v) => { draft.leaveText = v; changed(); }, { max: 1500, variables: meta.variables, hint: "Write New_user where the member's name should go. Type { to find a variable. Put {embed} at the start and the end to send it as an embed." }),
     );
   };
   drawJoin();
@@ -236,7 +236,7 @@ const levels: Renderer<"levels"> = (draft, meta, changed) => {
       null,
       selectInput("Where to announce", channelChoices(meta, null, [{ value: "same", label: "In the channel where they levelled up" }, { value: "off", label: "Don't announce" }]), draft.announce, (v) => { draft.announce = v; changed(); }),
       toggle("Send the Level-up! picture", "Adds a small picture with their avatar and their old and new level. It is skipped when the message is an embed.", draft.card, (v) => { draft.card = v; changed(); }),
-      textArea("Message", draft.message, (v) => { draft.message = v; changed(); }, { max: 500, rows: 3, hint: "Use {user} to mention them, {name} for their name and {level} for the new level, plus {xp}, {nextlevel} and {messages}. Put {embed} at the start and the end to send it as an embed. Leave empty for the default." }),
+      textArea("Message", draft.message, (v) => { draft.message = v; changed(); }, { max: 500, rows: 3, variables: meta.variables, hint: "Type { to find a variable. {user}, {name}, {level}, {xp}, {nextlevel} and {messages} are made for this. Put {embed} at the start and the end to send it as an embed. Leave empty for the default." }),
     ),
     group(
       "Role rewards",
@@ -279,7 +279,7 @@ const community: Renderer<"community"> = (draft, meta, changed) => [
     channelSelect("Counting game", meta, draft.countingChannel, (v) => { draft.countingChannel = v; changed(); }, "Off", "Changing this restarts the count at 0."),
     channelSelect("Ticket transcripts", meta, draft.ticketLogChannel, (v) => { draft.ticketLogChannel = v; changed(); }, "Off", "Closed tickets are logged here."),
   ),
-  group("Server rules", "Shown when someone uses !rules.", textArea("Rules", draft.rules, (v) => { draft.rules = v; changed(); }, { max: 1500, rows: 7 })),
+  group("Server rules", "Shown when someone uses !rules. Type { to add variables like the server name or member count.", textArea("Rules", draft.rules, (v) => { draft.rules = v; changed(); }, { max: 1500, rows: 7, variables: meta.variables })),
 ];
 
 const RENDERERS = (vip: AllSettings["vip"] | undefined): { [K in SectionId]: ExtraRenderer<AllSettings[K]> } => ({

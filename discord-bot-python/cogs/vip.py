@@ -12,6 +12,7 @@ from discord.ext import commands, tasks
 
 from utils.helpers import ModError, NO_MENTIONS, explain_error
 from utils.store import JsonStore
+from utils.variables import expand
 
 import os
 
@@ -362,7 +363,7 @@ class VIP(commands.Cog):
                 channel = guild.get_channel(item["channel"])
                 if isinstance(channel, discord.TextChannel) and channel.permissions_for(guild.me).send_messages:
                     try:
-                        await channel.send(item["text"][:2000], allowed_mentions=NO_MENTIONS)
+                        await channel.send(expand(item["text"], guild=guild, channel=channel)[:2000], allowed_mentions=NO_MENTIONS)
                     except discord.HTTPException:
                         pass
         if changed:

@@ -47,7 +47,7 @@ PRESETS = {
     "classical": [0, 0, 0, 0, 0, 0, 0, 0, -0.02, -0.05, -0.08, -0.1, -0.12, -0.15, -0.18],
     "loudness": [0.25, 0.2, 0.14, 0.05, 0, -0.04, -0.04, 0, 0, 0.04, 0.1, 0.16, 0.2, 0.22, 0.2],
 }
-DEFAULTS = {"volume": 60, "bass": 0, "announce": True, "dj": None, "eq": FLAT, "speed": 1.0, "pitch": 1.0, "rotation": False, "karaoke": False}
+DEFAULTS = {"volume": 60, "bass": 0, "announce": True, "status": True, "dj": None, "eq": FLAT, "speed": 1.0, "pitch": 1.0, "rotation": False, "karaoke": False}
 
 
 def clean_eq(values):
@@ -81,6 +81,8 @@ class GuildMusic:
     def __init__(self, volume=60, bass=0, saved=None):
         saved = saved or DEFAULTS
         self.bass = bass  # 0 to 100 percent
+        self.status_channel = None  # the voice channel whose status Risk set, so it can clear it
+        self.status_text = None
         self.eq = list(saved.get("eq") or FLAT)
         self.speed = saved.get("speed", 1.0)
         self.pitch = saved.get("pitch", 1.0)
@@ -209,6 +211,10 @@ class Music(commands.Cog, name="Music"):
         try:
             await player.set_volume(state.volume)
             await self.apply_filters(player, state)
+            if state.current is not None and self.settings_for(guild.id)["status"]:
+                await self.set_status(guild, self.status_for(state.current))
+            elif not self.settings_for(guild.id)["status"]:
+                await self.set_status(guild, None)
         except Exception as error:
             print(f"[music] couldn't apply dashboard settings ({type(error).__name__})")
 
@@ -302,6 +308,7 @@ class Music(commands.Cog, name="Music"):
         state.queue.clear()
         state.current = None
         state.loop = "off"
+        await self.set_status(guild, None)
         try:
             await player.destroy()
         except Exception:
@@ -323,6 +330,31 @@ class Music(commands.Cog, name="Music"):
             embed.set_thumbnail(url=track.thumbnail)
         return embed
 
+    async def set_status(self, guild, text):
+        """Shows the song in the voice channel's status (the line under the channel name). None clears it, but only if Risk set it."""
+        state = self.state(guild.id)
+        player = guild.voice_client
+        channel = player.channel if text is not None and player is not None else guild.get_channel(state.status_channel or 0)
+        if channel is None or not isinstance(channel, discord.VoiceChannel):
+            state.status_channel = state.status_text = None
+            return
+        if text is not None and not self.settings_for(guild.id)["status"]:
+            return
+        if (state.status_channel, state.status_text) == (channel.id, text) or (text is None and state.status_channel is None):
+            return
+        if not channel.permissions_for(guild.me).set_voice_channel_status:
+            return
+        try:
+            await channel.edit(status=text, reason="Risk music")
+        except (discord.Forbidden, discord.HTTPException, TypeError) as error:
+            print(f"[music] couldn't set the voice channel status ({type(error).__name__})")
+            return
+        state.status_channel, state.status_text = (channel.id, text) if text is not None else (None, None)
+
+    def status_for(self, track):
+        title = track.title[:150]
+        return f"🎵 {title}" + (f" - {track.author[:60]}" if track.author and track.author.lower() not in title.lower() else "")
+
     async def start_next(self, player, announce=True):
         """Plays the next waiting track, or goes quiet and waits to leave."""
         guild = player.guild
@@ -334,6 +366,7 @@ class Music(commands.Cog, name="Music"):
                     await player.stop()
                 except Exception as error:
                     print(f"[music] couldn't stop the player ({type(error).__name__})")
+            await self.set_status(guild, None)
             self.schedule_idle(guild, player)
             return
         track = state.queue.pop(0)
@@ -346,6 +379,7 @@ class Music(commands.Cog, name="Music"):
             state.current = None
             await self.notify(state, f"I couldn't play **{track.title[:80]}**, skipping it.")
             return await self.start_next(player)
+        await self.set_status(guild, self.status_for(track))
         if announce and self.settings_for(guild.id)["announce"]:
             channel = self.bot.get_channel(state.channel_id or 0)
             if channel is not None:
@@ -396,6 +430,8 @@ class Music(commands.Cog, name="Music"):
                 self.cancel_idle(state)
                 state.queue.clear()
                 state.current = None
+                if state.status_channel == before.channel.id:
+                    await self.set_status(member.guild, None)
             return
         if not any(not m.bot for m in player.channel.members):
             await asyncio.sleep(60)

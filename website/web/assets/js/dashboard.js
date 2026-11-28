@@ -97,13 +97,13 @@ const welcome = (draft, meta, changed) => {
         join.replaceChildren();
         if (!draft.enabled)
             return;
-        join.append(channelSelect("Welcome channel", meta, draft.channel, (v) => { draft.channel = v; changed(); }, "Choose a channel"), textArea("Welcome message", draft.text, (v) => { draft.text = v; changed(); }, { max: 1500, hint: "Write New_user where the member should be mentioned. Put {embed} at the start and the end to send it as an embed. Variables like {server}, {server.members} and {ordinal} work too." }));
+        join.append(channelSelect("Welcome channel", meta, draft.channel, (v) => { draft.channel = v; changed(); }, "Choose a channel"), textArea("Welcome message", draft.text, (v) => { draft.text = v; changed(); }, { max: 1500, variables: meta.variables, hint: "Write New_user where the member should be mentioned. Type { to find a variable. Put {embed} at the start and the end to send it as an embed." }));
     };
     const drawLeave = () => {
         leave.replaceChildren();
         if (!draft.leaveEnabled)
             return;
-        leave.append(channelSelect("Leave channel", meta, draft.leaveChannel, (v) => { draft.leaveChannel = v; changed(); }, "Choose a channel"), textArea("Leave message", draft.leaveText, (v) => { draft.leaveText = v; changed(); }, { max: 1500, hint: "Write New_user where the member's name should go. Put {embed} at the start and the end to send it as an embed. Variables like {server} and {server.members} work too." }));
+        leave.append(channelSelect("Leave channel", meta, draft.leaveChannel, (v) => { draft.leaveChannel = v; changed(); }, "Choose a channel"), textArea("Leave message", draft.leaveText, (v) => { draft.leaveText = v; changed(); }, { max: 1500, variables: meta.variables, hint: "Write New_user where the member's name should go. Type { to find a variable. Put {embed} at the start and the end to send it as an embed." }));
     };
     drawJoin();
     drawLeave();
@@ -192,7 +192,7 @@ const levels = (draft, meta, changed) => {
     drawRewards();
     return [
         group("XP", "Each message earns 15 to 25 XP, multiplied by the setting below.", numberInput("XP multiplier", draft.multiplier, (v) => { draft.multiplier = v; changed(); }, 0.1, 100, 0.1, "From 0.1 to 100. Try 2 for double XP."), numberInput("Seconds between XP gains", draft.cooldown, (v) => { draft.cooldown = v; changed(); }, 1, 3600, 1, "A member earns XP at most once in this time."), multiChannels("Channels that earn no XP", meta, draft.noxpChannels, (v) => { draft.noxpChannels = v; changed(); }), multiRoles("Roles that earn no XP", meta, draft.noxpRoles, (v) => { draft.noxpRoles = v; changed(); })),
-        group("Level-up message", null, selectInput("Where to announce", channelChoices(meta, null, [{ value: "same", label: "In the channel where they levelled up" }, { value: "off", label: "Don't announce" }]), draft.announce, (v) => { draft.announce = v; changed(); }), toggle("Send the Level-up! picture", "Adds a small picture with their avatar and their old and new level. It is skipped when the message is an embed.", draft.card, (v) => { draft.card = v; changed(); }), textArea("Message", draft.message, (v) => { draft.message = v; changed(); }, { max: 500, rows: 3, hint: "Use {user} to mention them, {name} for their name and {level} for the new level, plus {xp}, {nextlevel} and {messages}. Put {embed} at the start and the end to send it as an embed. Leave empty for the default." })),
+        group("Level-up message", null, selectInput("Where to announce", channelChoices(meta, null, [{ value: "same", label: "In the channel where they levelled up" }, { value: "off", label: "Don't announce" }]), draft.announce, (v) => { draft.announce = v; changed(); }), toggle("Send the Level-up! picture", "Adds a small picture with their avatar and their old and new level. It is skipped when the message is an embed.", draft.card, (v) => { draft.card = v; changed(); }), textArea("Message", draft.message, (v) => { draft.message = v; changed(); }, { max: 500, rows: 3, variables: meta.variables, hint: "Type { to find a variable. {user}, {name}, {level}, {xp}, {nextlevel} and {messages} are made for this. Put {embed} at the start and the end to send it as an embed. Leave empty for the default." })),
         group("Role rewards", "Members get a role when they reach a level.", selectInput("When a member reaches a new reward", [{ value: "stack", label: "Keep earlier reward roles" }, { value: "replace", label: "Replace earlier reward roles" }], draft.mode, (v) => { draft.mode = v === "replace" ? "replace" : "stack"; changed(); }), rewards, add),
     ];
 };
@@ -204,7 +204,7 @@ const automod = (draft, meta, changed) => [
 const community = (draft, meta, changed) => [
     group("New members", null, roleSelect("Auto role", meta, draft.autorole, (v) => { draft.autorole = v; changed(); }, "No auto role", "Given to every new member. Pick a role below Risk's role.")),
     group("Channels", "Each feature stays off until you pick a channel.", channelSelect("Suggestions", meta, draft.suggestionChannel, (v) => { draft.suggestionChannel = v; changed(); }, "Off", "Where !suggest posts go for voting."), channelSelect("Starboard", meta, draft.starboardChannel, (v) => { draft.starboardChannel = v; changed(); }, "Off", "Messages with enough ⭐ reactions are copied here."), numberInput("Stars needed", draft.starboardThreshold, (v) => { draft.starboardThreshold = v; changed(); }, 1, 25), channelSelect("Birthdays", meta, draft.birthdayChannel, (v) => { draft.birthdayChannel = v; changed(); }, "Off", "Happy-birthday messages are posted here."), channelSelect("Member reports", meta, draft.reportChannel, (v) => { draft.reportChannel = v; changed(); }, "Off", "Where !report sends reports for your staff."), channelSelect("Counting game", meta, draft.countingChannel, (v) => { draft.countingChannel = v; changed(); }, "Off", "Changing this restarts the count at 0."), channelSelect("Ticket transcripts", meta, draft.ticketLogChannel, (v) => { draft.ticketLogChannel = v; changed(); }, "Off", "Closed tickets are logged here.")),
-    group("Server rules", "Shown when someone uses !rules.", textArea("Rules", draft.rules, (v) => { draft.rules = v; changed(); }, { max: 1500, rows: 7 })),
+    group("Server rules", "Shown when someone uses !rules. Type { to add variables like the server name or member count.", textArea("Rules", draft.rules, (v) => { draft.rules = v; changed(); }, { max: 1500, rows: 7, variables: meta.variables })),
 ];
 const RENDERERS = (vip) => ({
     overview, general, welcome, logs, levels, automod, community, commands, responders,

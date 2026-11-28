@@ -18,6 +18,8 @@ export function toggle(label, hint, value, onChange) {
     return h("div", { class: "dash-toggle" }, input, h("label", { for: id, class: "dash-switch", "aria-hidden": "true" }), h("div", { class: "dash-toggle-text" }, h("label", { for: id }, label), hint ? h("p", { class: "dash-hint", id: `${id}-hint` }, hint) : null));
 }
 export function textInput(label, value, onChange, options = {}) {
+    if (options.variables)
+        return textArea(label, value, onChange, { ...options, single: true });
     const id = uid("tx");
     const input = h("input", { type: "text", id, class: "dash-input", maxlength: options.max ?? 200, placeholder: options.placeholder ?? "", autocomplete: "off", spellcheck: false, "aria-describedby": options.hint ? `${id}-hint` : null });
     input.value = value;
@@ -26,20 +28,22 @@ export function textInput(label, value, onChange, options = {}) {
 }
 export function textArea(label, value, onChange, options = {}) {
     const id = uid("ta");
-    const area = h("textarea", {
+    const shared = {
         id,
-        class: "dash-input dash-area",
-        maxlength: options.max ?? 1500,
-        rows: options.rows ?? 4,
+        maxlength: options.max ?? (options.single ? 200 : 1500),
         placeholder: options.placeholder ?? "",
         "aria-describedby": options.hint ? `${id}-hint` : null,
         role: options.variables ? "combobox" : null,
         "aria-autocomplete": options.variables ? "list" : null,
         "aria-expanded": options.variables ? "false" : null,
         "aria-controls": options.variables ? `${id}-suggestions` : null,
-    });
+    };
+    const area = (options.single
+        ? h("input", { ...shared, type: "text", class: "dash-input", autocomplete: "off", spellcheck: false })
+        : h("textarea", { ...shared, class: "dash-input dash-area", rows: options.rows ?? 4 })); // a one-line box shares everything this uses
     area.value = value;
-    const counterEl = h("span", { class: "dash-count", "aria-hidden": "true" }, `${value.length}/${options.max ?? 1500}`);
+    const limit = options.max ?? (options.single ? 200 : 1500);
+    const counterEl = h("span", { class: "dash-count", "aria-hidden": "true" }, `${value.length}/${limit}`);
     const suggestions = options.variables ? h("div", { id: `${id}-suggestions`, class: "dash-variable-suggestions", role: "listbox", "aria-label": "Available variables", hidden: true }) : null;
     const wrap = h("div", { class: "dash-area-wrap" }, area, counterEl, suggestions);
     let active = 0;
@@ -63,7 +67,7 @@ export function textArea(label, value, onChange, options = {}) {
         area.value = area.value.slice(0, start) + token + area.value.slice(end);
         const nextCaret = start + token.length;
         area.setSelectionRange(nextCaret, nextCaret);
-        counterEl.textContent = `${area.value.length}/${options.max ?? 1500}`;
+        counterEl.textContent = `${area.value.length}/${limit}`;
         closeSuggestions();
         area.focus();
         onChange(area.value);
@@ -103,7 +107,7 @@ export function textArea(label, value, onChange, options = {}) {
         area.setAttribute("aria-activedescendant", `${id}-suggestion-0`);
     };
     area.addEventListener("input", () => {
-        counterEl.textContent = `${area.value.length}/${options.max ?? 1500}`;
+        counterEl.textContent = `${area.value.length}/${limit}`;
         onChange(area.value);
         updateSuggestions();
     });

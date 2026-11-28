@@ -219,6 +219,7 @@ export interface MusicSettings {
   volume: number;
   bass: number;
   announce: boolean;
+  status: boolean;
   dj: string | null;
   eq: number[];
   speed: number;
