@@ -1,4 +1,5 @@
 import discord
+from discord import app_commands
 from discord.ext import commands
 
 CATEGORY_BY_COG = {
@@ -105,6 +106,7 @@ class CommandsView(discord.ui.View):
         super().__init__(timeout=180)
         self.author_id, self.prefix = author_id, prefix
         self.message = None
+        self.interaction = None  # set when this panel is a private (only-you-can-see-it) reply
         self.pages = []
         self.index = 0
         self.add_item(CategorySelect(cog, categories))
@@ -136,9 +138,43 @@ class CommandsView(discord.ui.View):
     async def on_timeout(self):
         for child in self.children:
             child.disabled = True
-        if self.message:
-            try:
+        try:
+            if self.interaction is not None:
+                await self.interaction.edit_original_response(view=self)
+            elif self.message:
                 await self.message.edit(view=self)
+        except discord.HTTPException:
+            pass
+
+
+class OpenPrivateView(discord.ui.View):
+    """One button under the !cmd message. Pressing it opens the command browser privately, then the button message goes away."""
+
+    def __init__(self, cog, author_id, prefix, category):
+        super().__init__(timeout=60)
+        self.cog, self.author_id, self.prefix, self.category = cog, author_id, prefix, category
+        self.message = None
+
+    async def interaction_check(self, interaction):
+        if interaction.user.id != self.author_id:
+            await interaction.response.send_message(f"Run `{self.prefix}cmd` to get your own.", ephemeral=True)
+            return False
+        return True
+
+    @discord.ui.button(label="Show my commands", emoji="📜", style=discord.ButtonStyle.primary)
+    async def show(self, interaction, button):
+        await self.cog.send_private(interaction, self.prefix, self.category)
+        self.stop()
+        if self.message is not None:
+            try:
+                await self.message.delete()
+            except discord.HTTPException:
+                pass
+
+    async def on_timeout(self):
+        if self.message is not None:
+            try:
+                await self.message.delete()
             except discord.HTTPException:
                 pass
 
@@ -207,7 +243,7 @@ class CommandsList(commands.Cog):
 
     @commands.command(name="commands", aliases=["cmd", "command", "cmds"])
     async def commands_list(self, ctx, *, category: str = None):
-        """Sends you a private list of all commands (or one category) in a DM, so the server doesn't see it. Usage: !cmd | !cmd music | !cmd vip"""
+        """Shows the commands in a message only you can see (press the button it posts). Usage: !cmd | !cmd music | !cmd vip"""
         categories = self.gather()
         match = None
         if category:
@@ -216,7 +252,42 @@ class CommandsList(commands.Cog):
                 names = ", ".join(f"`{n}`" for n in categories)
                 await ctx.reply(f"I don't have a category called `{category.strip()[:30]}`. Categories: {names}.", mention_author=False, allowed_mentions=discord.AllowedMentions.none())
                 return
-        await self.open_commands(ctx, category=match, private=True)
+        # A text message can't be private by itself, but pressing a button can open a reply that only the presser sees.
+        view = OpenPrivateView(self, ctx.author.id, ctx.prefix or "!", match)
+        view.message = await ctx.reply(f"{ctx.author.mention} press the button and your commands show up in a message only you can see.", view=view, mention_author=False, allowed_mentions=discord.AllowedMentions(users=[ctx.author]))
+
+    async def send_private(self, interaction, prefix, category=None):
+        """Opens the command browser as a reply only the person who asked can see."""
+        categories = self.gather()
+        view = CommandsView(self, interaction.user.id, prefix, categories)
+        view.pages = self.category_embeds(prefix, category, categories[category]) if category else [self.overview(prefix, categories)]
+        view.refresh()
+        view.interaction = interaction
+        await interaction.response.send_message(embed=view.pages[0], view=view, ephemeral=True)
+
+    async def category_choices(self, interaction: discord.Interaction, current: str):
+        names = list(self.gather())
+        return [app_commands.Choice(name=n, value=n) for n in names if current.lower() in n.lower()][:25]
+
+    @app_commands.command(name="cmd", description="See every command. Only you can see the answer.")
+    @app_commands.describe(category="Jump to one category, like Music or VIP")
+    @app_commands.autocomplete(category=category_choices)
+    async def slash_cmd(self, interaction: discord.Interaction, category: str = None):
+        await self.slash_commands(interaction, category)
+
+    @app_commands.command(name="commands", description="See every command. Only you can see the answer.")
+    @app_commands.describe(category="Jump to one category, like Music or VIP")
+    @app_commands.autocomplete(category=category_choices)
+    async def slash_commands_alias(self, interaction: discord.Interaction, category: str = None):
+        await self.slash_commands(interaction, category)
+
+    async def slash_commands(self, interaction, category):
+        categories = self.gather()
+        match = self.find_category(category, categories) if category else None
+        if category and match is None:
+            await interaction.response.send_message("I don't have that category. Categories: " + ", ".join(f"`{n}`" for n in categories) + ".", ephemeral=True)
+            return
+        await self.send_private(interaction, "!", match)
 
     @staticmethod
     def find_category(text, categories):
@@ -229,25 +300,13 @@ class CommandsList(commands.Cog):
                 return found[0]
         return None
 
-    async def open_commands(self, ctx, category=None, private=False):
+    async def open_commands(self, ctx, category=None):
         categories = self.gather()
         prefix = ctx.prefix or "!"
         view = CommandsView(self, ctx.author.id, prefix, categories)
         view.pages = self.category_embeds(prefix, category, categories[category]) if category else [self.overview(prefix, categories)]
         view.refresh()
-        if not private:
-            view.message = await ctx.send(embed=view.pages[0], view=view)
-            return
-        try:
-            view.message = await ctx.author.send(embed=view.pages[0], view=view)
-        except discord.HTTPException:
-            await ctx.reply("I couldn't DM you. Open your DMs for this server (Server menu, Privacy Settings, Direct Messages) and try again.", mention_author=False)
-            return
-        if ctx.guild is not None:
-            try:
-                await ctx.message.add_reaction("📬")
-            except discord.HTTPException:
-                await ctx.reply("Sent you a DM.", mention_author=False)
+        view.message = await ctx.send(embed=view.pages[0], view=view)
 
     def command_embed(self, prefix, cmd):
         """Details for one command: what it does, how to use it, its other names and subcommands."""
