@@ -945,3 +945,7 @@ a.dash-server:hover, a.dash-server:focus-visible { border-color: var(--edge-stro
 .fx-row { display: grid; grid-template-columns: 7rem 1fr 4rem; align-items: center; gap: .75rem; margin-block: .5rem; }
 .fx-value { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { .eq-stage { height: 13rem; } .eq-hz { font-size: .55rem; } .fx-row { grid-template-columns: 5rem 1fr 3.5rem; } }
+.fx-preset-row { display: flex; align-items: center; gap: .5rem; padding-block: .35rem; border-bottom: 1px solid var(--line, rgba(255,255,255,.08)); }
+.fx-preset-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fx-preset-add { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
+.fx-preset-add .dash-input { flex: 1; min-width: 12rem; }

@@ -218,6 +218,8 @@ export interface Announcement {
 export interface MusicMode {
   eq: number[];
   bass: number;
+  reverb: number;
+  echo: boolean;
   speed: number;
   pitch: number;
   rotation: boolean;
@@ -243,7 +245,12 @@ export interface MusicSettings {
   vibrato: boolean;
   muffled: boolean;
   mono: boolean;
+  echo: boolean;
+  reverb: number;
   stay: boolean;
+  autodj: boolean;
+  vibe: string;
+  custom: Record<string, MusicMode>;
   bands: string[];
   presets: Record<string, number[]>;
   modes: Record<string, MusicMode>;

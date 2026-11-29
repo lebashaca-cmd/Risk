@@ -45,12 +45,21 @@ PRESETS = {
     "pop": [-0.05, 0.05, 0.12, 0.15, 0.15, 0.1, 0, -0.05, -0.05, 0, 0.08, 0.1, 0.12, 0.12, 0.1],
     "electronic": [0.25, 0.22, 0.12, 0, -0.08, -0.1, 0, 0.06, 0.1, 0.12, 0.1, 0.12, 0.18, 0.22, 0.2],
     "classical": [0, 0, 0, 0, 0, 0, 0, 0, -0.02, -0.05, -0.08, -0.1, -0.12, -0.15, -0.18],
+    "acoustic": [0.12, 0.12, 0.1, 0.05, 0.1, 0.08, 0.05, 0.02, 0.05, 0.1, 0.12, 0.12, 0.1, 0.08, 0.05],
+    "dance": [0.28, 0.24, 0.16, 0.05, 0, -0.05, -0.05, 0, 0.06, 0.1, 0.14, 0.16, 0.12, 0.08, 0.05],
+    "hip hop": [0.3, 0.26, 0.18, 0.1, 0.12, 0.04, -0.04, 0, 0.04, 0.05, 0.06, 0.08, 0.1, 0.1, 0.08],
+    "jazz": [0.1, 0.08, 0.05, 0.1, -0.06, -0.06, 0, 0.05, 0.1, 0.12, 0.12, 0.12, 0.1, 0.1, 0.1],
+    "metal": [0.25, 0.22, 0.15, 0.05, -0.05, -0.1, -0.1, 0, 0.1, 0.18, 0.22, 0.25, 0.25, 0.2, 0.15],
+    "piano": [-0.2, -0.18, -0.12, 0, 0.1, 0.12, 0.05, -0.1, -0.08, 0.05, 0.08, 0.2, 0.12, 0.05, 0],
+    "soft": [-0.1, -0.08, -0.05, 0, 0.02, 0.04, 0.04, 0.02, 0, -0.04, -0.08, -0.12, -0.16, -0.2, -0.22],
+    "spoken word": [-0.25, -0.25, -0.2, -0.1, 0, 0.1, 0.15, 0.2, 0.22, 0.2, 0.15, 0.08, 0, -0.1, -0.2],
     "loudness": [0.25, 0.2, 0.14, 0.05, 0, -0.04, -0.04, 0, 0, 0.04, 0.1, 0.16, 0.2, 0.22, 0.2],
 }
 MAX_SEARCH_LENGTH = 20 * 60 * 1000  # a name search prefers songs shorter than this (milliseconds)
-TOGGLES = ("rotation", "karaoke", "tremolo", "vibrato", "muffled", "mono")  # effects that are simply on or off
+TOGGLES = ("rotation", "karaoke", "tremolo", "vibrato", "muffled", "mono", "echo")  # effects that are simply on or off
 DEFAULTS = {"volume": 60, "bass": 0, "announce": True, "status": True, "stay": False, "dj": None, "eq": FLAT, "speed": 1.0, "pitch": 1.0,
-            "rotation": False, "karaoke": False, "tremolo": False, "vibrato": False, "muffled": False, "mono": False}
+            "rotation": False, "karaoke": False, "tremolo": False, "vibrato": False, "muffled": False, "mono": False, "echo": False,
+            "reverb": 0, "autodj": False, "vibe": ""}
 # Sound modes: each one sets the whole sound (anything not listed goes back to normal).
 MODES = {
     "normal": {},
@@ -70,8 +79,25 @@ MODES = {
     "8d": {"rotation": True},
     "karaoke": {"karaoke": True},
     "wobble": {"tremolo": True, "vibrato": True},
+    "bassboosted": {"eq": "bass boost", "bass": 90},
+    "cave": {"reverb": 90, "muffled": True, "pitch": 0.95},
+    "stadium": {"reverb": 70, "eq": "loudness"},
+    "bathroom": {"reverb": 55, "eq": "vocal"},
+    "dreamy": {"reverb": 60, "speed": 0.95, "vibrato": True},
+    "nightdrive": {"reverb": 45, "speed": 0.88, "pitch": 0.9, "bass": 45},
+    "gym": {"eq": "electronic", "bass": 80, "speed": 1.05},
+    "study": {"eq": "soft", "speed": 0.95, "muffled": True},
+    "sleep": {"eq": "classical", "speed": 0.85, "muffled": True, "reverb": 30},
+    "anime": {"speed": 1.15, "pitch": 1.15, "eq": "treble boost"},
+    "cinema": {"eq": "bass boost", "reverb": 40, "bass": 35},
+    "acoustic": {"eq": "acoustic", "reverb": 25},
+    "robot": {"vibrato": True, "tremolo": True, "mono": True, "pitch": 0.85},
+    "echo chamber": {"echo": True},
+    "spaced out": {"reverb": 80, "vibrato": True, "pitch": 0.9, "speed": 0.9},
 }
 MAX_HISTORY = 25
+MAX_CUSTOM_PRESETS = 15
+DJ_MIN, DJ_MAX = 60_000, 10 * 60_000  # the bot's own picks stay between a minute and ten minutes long
 
 
 
@@ -100,6 +126,38 @@ def clock(ms):
     return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"
 
 
+def clean_fx(raw):
+    """A whole sound (equalizer, bass, speed, pitch, reverb and the on/off effects) from untrusted data, or None if it isn't one."""
+    if not isinstance(raw, dict):
+        return None
+    eq = clean_eq(raw.get("eq"))
+    if eq is None:
+        return None
+    try:
+        bass, reverb = int(raw.get("bass", 0)), int(raw.get("reverb", 0))
+        speed, pitch = round(float(raw.get("speed", 1)), 2), round(float(raw.get("pitch", 1)), 2)
+    except (TypeError, ValueError):
+        return None
+    if not (0 <= bass <= 100 and 0 <= reverb <= 100 and 0.5 <= speed <= 2 and 0.5 <= pitch <= 2):
+        return None
+    fx = {"eq": eq, "bass": bass, "reverb": reverb, "speed": speed, "pitch": pitch}
+    for name in TOGGLES:
+        value = raw.get(name, False)
+        if not isinstance(value, bool):
+            return None
+        fx[name] = value
+    return fx
+
+
+if HAVE_POMICE:
+    class PluginFilter(pomice.Filter):
+        """A filter that comes from a Lavalink plugin (like LavaDSPX's echo) instead of Lavalink itself."""
+
+        def __init__(self, *, tag, name, settings):
+            super().__init__(tag=tag)
+            self.payload = {"pluginFilters": {name: settings}}
+
+
 class GuildMusic:
     """What Risk remembers about music in one server."""
 
@@ -118,6 +176,11 @@ class GuildMusic:
         self.vibrato = bool(saved.get("vibrato"))
         self.muffled = bool(saved.get("muffled"))
         self.mono = bool(saved.get("mono"))
+        self.echo = bool(saved.get("echo"))
+        self.reverb = int(saved.get("reverb") or 0)
+        self.autodj = bool(saved.get("autodj"))
+        self.vibe = str(saved.get("vibe") or "")
+        self.dj_misses = 0  # picks in a row that found nothing
         self.history = []  # songs that already played, newest last
         self.queue = []  # tracks waiting, in order
         self.current = None
@@ -134,6 +197,7 @@ class Music(commands.Cog, name="Music"):
         self.bot = bot
         self.store = JsonStore("music")
         self.store.data.setdefault("settings", {})
+        self.store.data.setdefault("presets", {})
         self.guilds = {}
         self.node_task = None
         self.node = None
@@ -217,6 +281,8 @@ class Music(commands.Cog, name="Music"):
         state.speed, state.pitch = saved["speed"], saved["pitch"]
         for name in TOGGLES:
             setattr(state, name, bool(saved[name]))
+        state.reverb = int(saved["reverb"])
+        state.autodj, state.vibe = bool(saved["autodj"]), str(saved["vibe"] or "")
 
     async def apply_filters(self, player, state):
         """Sends the equalizer (with bass), speed/pitch, 8D and karaoke to Lavalink. Anything at its default is removed."""
@@ -240,6 +306,34 @@ class Music(commands.Cog, name="Music"):
             await player.add_filter(pomice.LowPass(tag="muffled", smoothing=25))
         if state.mono:
             await player.add_filter(pomice.ChannelMix(tag="mono", left_to_left=0.5, right_to_right=0.5, left_to_right=0.5, right_to_left=0.5))
+        return await self.apply_plugin_filters(player, state)
+
+    def echo_settings(self, state):
+        """The LavaDSPX echo that gives echo (long, repeating) or reverb (short, smeared), or None for neither."""
+        if state.echo:
+            return {"echoLength": 0.35, "decay": 0.5}
+        if state.reverb:
+            return {"echoLength": round(0.03 + state.reverb * 0.0014, 3), "decay": round(0.25 + state.reverb * 0.0045, 3)}
+        return None
+
+    async def apply_plugin_filters(self, player, state):
+        """Reverb and echo come from the LavaDSPX plugin. Returns what had to be skipped because the music server doesn't have it."""
+        if player.filters.has_filter(filter_tag="dspx"):
+            await player.remove_filter("dspx")
+        settings = self.echo_settings(state)
+        if settings is None:
+            return []
+        try:
+            await player.add_filter(PluginFilter(tag="dspx", name="echo", settings=settings))
+        except Exception as error:
+            print(f"[music] reverb/echo needs the LavaDSPX plugin on the Lavalink server ({type(error).__name__})")
+            if player.filters.has_filter(filter_tag="dspx"):
+                try:
+                    await player.remove_filter("dspx")
+                except Exception:
+                    pass
+            return ["echo" if state.echo else "reverb"]
+        return []
 
     async def apply_to_guild(self, guild):
         """Pushes the saved settings to a song that's already playing (used by the dashboard)."""
@@ -261,10 +355,15 @@ class Music(commands.Cog, name="Music"):
     async def refilter(self, ctx, label):
         player = self.need_player(ctx)
         try:
-            await self.apply_filters(player, self.state(ctx.guild.id))
+            skipped = await self.apply_filters(player, self.state(ctx.guild.id))
         except (pomice.FilterInvalidArgument, pomice.FilterTagInvalid, pomice.FilterTagAlreadyInUse):
             raise ModError("I couldn't change the sound just now. Try again.")
-        await ctx.reply(label, mention_author=False)
+        await ctx.reply(label + self.plugin_note(skipped), mention_author=False)
+
+    def plugin_note(self, skipped):
+        if not skipped:
+            return ""
+        return f"\n⚠️ The **{skipped[0]}** part was skipped: the music server needs the LavaDSPX plugin for it. The owner can add it in Lavalink's `application.yml`."
 
     def ready(self):
         if self.problem:
@@ -404,6 +503,8 @@ class Music(commands.Cog, name="Music"):
         if state.current is not None:
             state.history.append(state.current)
             del state.history[:-MAX_HISTORY]
+        if not state.queue and state.autodj:
+            await self.dj_fill(player)
         if not state.queue:
             state.current = None
             if player.is_playing:  # skipped the last song: nothing follows it, so actually stop it
@@ -846,17 +947,18 @@ class Music(commands.Cog, name="Music"):
         before = self.snapshot(state)
         self.apply_mode(state, key)
         try:
-            await self.apply_filters(player, state)
+            skipped = await self.apply_filters(player, state)
         except (pomice.FilterInvalidArgument, pomice.FilterTagInvalid, pomice.FilterTagAlreadyInUse):
             self.restore(state, before)
             raise ModError("I couldn't change the sound just now. Try again.")
-        await ctx.reply("Sound is back to **normal**." if key == "normal" else f"Sound mode: **{key}**.", mention_author=False)
+        await ctx.reply(("Sound is back to **normal**." if key == "normal" else f"Sound mode: **{key}**.") + self.plugin_note(skipped), mention_author=False)
 
     def snapshot(self, state):
-        return {"eq": list(state.eq), "bass": state.bass, "speed": state.speed, "pitch": state.pitch, **{n: getattr(state, n) for n in TOGGLES}}
+        return {"eq": list(state.eq), "bass": state.bass, "reverb": state.reverb, "speed": state.speed, "pitch": state.pitch, **{n: getattr(state, n) for n in TOGGLES}}
 
     def restore(self, state, saved):
         state.eq, state.bass, state.speed, state.pitch = list(saved["eq"]), saved["bass"], saved["speed"], saved["pitch"]
+        state.reverb = saved.get("reverb", 0)
         for n in TOGGLES:
             setattr(state, n, saved[n])
 
@@ -864,6 +966,7 @@ class Music(commands.Cog, name="Music"):
         mode = MODES[key]
         state.eq = list(PRESETS[mode["eq"]]) if "eq" in mode else list(FLAT)
         state.bass, state.speed, state.pitch = mode.get("bass", 0), mode.get("speed", 1.0), mode.get("pitch", 1.0)
+        state.reverb = mode.get("reverb", 0)
         for n in TOGGLES:
             setattr(state, n, bool(mode.get(n)))
 
@@ -1017,6 +1120,157 @@ class Music(commands.Cog, name="Music"):
         elif player is not None and not player.is_playing and not self.state(ctx.guild.id).queue:
             self.schedule_idle(ctx.guild, player)
         await ctx.reply("24/7 mode is **on**. I'll stay in the voice channel." if saved["stay"] else "24/7 mode is **off**. I'll leave when it's quiet.", mention_author=False)
+
+    # ------------------------------------------------------------------ auto DJ
+    def recent_ids(self, state):
+        tracks = list(state.history) + list(state.queue) + ([state.current] if state.current is not None else [])
+        return {getattr(t, "identifier", None) for t in tracks}
+
+    async def dj_fill(self, player):
+        """Auto DJ: when the queue runs dry, Risk picks the next song itself (from the vibe the server set, or from what was just playing)."""
+        guild = player.guild
+        state = self.state(guild.id)
+        seed = state.history[-1] if state.history else None
+        queries = []
+        if state.vibe:
+            queries = [f"{state.vibe} songs", f"{state.vibe} music", f"best {state.vibe}"]
+            random.shuffle(queries)
+        elif seed is not None:
+            if seed.uri and "youtube.com" in seed.uri and getattr(seed, "identifier", None):
+                queries.append(f"https://www.youtube.com/watch?v={seed.identifier}&list=RD{seed.identifier}")  # YouTube's own radio mix for that song
+            if seed.author:
+                queries.append(f"{seed.author} songs")
+            queries.append(f"songs like {seed.title}")
+        else:
+            return False
+        seen = self.recent_ids(state)
+        for query in queries:
+            try:
+                result = await player.get_tracks(query)
+            except Exception as error:
+                print(f"[music] auto DJ search failed ({type(error).__name__})")
+                continue
+            candidates = list(result.tracks) if isinstance(result, pomice.Playlist) else list(result or [])
+            good = [t for t in candidates if not t.is_stream and DJ_MIN <= t.length <= DJ_MAX and getattr(t, "identifier", None) not in seen]
+            if not good:
+                continue
+            pick = random.choice(good[:8])
+            pick.requester = guild.me
+            state.queue.append(pick)
+            state.dj_misses = 0
+            if self.settings_for(guild.id)["announce"]:
+                await self.notify(state, f"🎧 Auto DJ picked **{pick.title[:100]}**.")
+            return True
+        state.dj_misses += 1
+        if state.dj_misses >= 3:
+            state.autodj = False
+            await self.notify(state, "Auto DJ couldn't find anything new three times in a row, so it turned itself off.")
+        return False
+
+    @commands.command(name="autodj", aliases=["djmode", "autoplay"])
+    @commands.guild_only()
+    async def autodj(self, ctx, *, vibe: str = None):
+        """Auto DJ: when the queue runs out, Risk picks more songs. Optionally give it a vibe. Usage: !autodj on | !autodj lofi hip hop | !autodj any | !autodj off"""
+        self.ready()
+        state = self.state(ctx.guild.id)
+        player = self.player_of(ctx)
+        if player is not None:
+            self.need_player(ctx)
+        if vibe is None:
+            now = f"**on**{f' with the vibe **{state.vibe}**' if state.vibe else ' (picks songs like what just played)'}" if state.autodj else "**off**"
+            await ctx.reply(f"Auto DJ is {now}. Use `{ctx.clean_prefix}autodj on`, `{ctx.clean_prefix}autodj <vibe>` like `lofi` or `90s rock`, or `{ctx.clean_prefix}autodj off`.", mention_author=False)
+            return
+        text = vibe.strip()
+        lowered = text.lower()
+        if lowered in ("off", "stop", "disable"):
+            state.autodj = False
+            await ctx.reply("Auto DJ is **off**. I'll leave when the queue ends.", mention_author=False)
+            return
+        if lowered in ("on", "start", "enable"):
+            pass
+        elif lowered in ("any", "auto", "none", "clear"):
+            state.vibe = ""
+        else:
+            state.vibe = text[:60]
+        state.autodj, state.dj_misses = True, 0
+        state.channel_id = ctx.channel.id
+        description = f"Auto DJ is **on** with the vibe **{state.vibe}**." if state.vibe else "Auto DJ is **on**. I'll pick songs like what just played."
+        if player is None or (not player.is_playing and state.current is None):
+            player = await self.join(ctx)
+            async with ctx.typing():
+                if not state.history and not state.vibe:
+                    raise ModError("Give me a vibe to start from, like `" + ctx.clean_prefix + "autodj lofi`, or play a song first.")
+                found = await self.dj_fill(player)
+            if not found:
+                if not player.is_playing and not state.queue:
+                    await self.stop_all(ctx.guild, player)
+                raise ModError("I couldn't find songs for that. Try different words.")
+            await self.start_next(player, announce=False)
+            if state.current is not None:
+                await ctx.reply(description, embed=self.now_embed(state.current, state), mention_author=False, allowed_mentions=NO_MENTIONS)
+            return
+        await ctx.reply(description, mention_author=False)
+
+    # ------------------------------------------------------------------ saved sound presets
+    def presets_of(self, guild_id):
+        return self.store.data.setdefault("presets", {}).setdefault(str(guild_id), {})
+
+    @commands.group(name="fxpreset", aliases=["soundpreset", "fxpresets"], invoke_without_command=True)
+    @commands.guild_only()
+    async def fxpreset(self, ctx):
+        """Saved sound presets for this server: your own mix of equalizer, bass, speed, pitch and effects. Usage: !fxpreset list | save <name> | load <name> | delete <name>"""
+        await self.fxpreset_list(ctx)
+
+    @fxpreset.command(name="list")
+    async def fxpreset_list(self, ctx):
+        """Lists this server's saved sound presets. Usage: !fxpreset list"""
+        saved = self.presets_of(ctx.guild.id)
+        if not saved:
+            await ctx.reply(f"No saved presets yet. Set the sound you like, then `{ctx.clean_prefix}fxpreset save <name>` (needs Manage Server).", mention_author=False)
+            return
+        await ctx.reply("Saved presets: " + ", ".join(f"`{n}`" for n in sorted(saved)) + f"\nLoad one with `{ctx.clean_prefix}fxpreset load <name>`.", mention_author=False)
+
+    @fxpreset.command(name="save")
+    @commands.has_guild_permissions(manage_guild=True)
+    async def fxpreset_save(self, ctx, *, name: str):
+        """Saves the sound that's playing right now as a preset. Usage: !fxpreset save late night"""
+        name = re.sub(r"\s+", " ", name.lower()).strip()[:24]
+        if not name:
+            raise ModError("Give the preset a name.")
+        saved = self.presets_of(ctx.guild.id)
+        if name not in saved and len(saved) >= MAX_CUSTOM_PRESETS:
+            raise ModError(f"You can save up to {MAX_CUSTOM_PRESETS} presets. Delete one first with `{ctx.clean_prefix}fxpreset delete <name>`.")
+        saved[name] = clean_fx(self.snapshot(self.state(ctx.guild.id)))
+        self.store.save()
+        await ctx.reply(f"Saved the current sound as **{name}**.", mention_author=False, allowed_mentions=NO_MENTIONS)
+
+    @fxpreset.command(name="load", aliases=["use", "apply"])
+    async def fxpreset_load(self, ctx, *, name: str):
+        """Applies a saved preset to the music. Usage: !fxpreset load late night"""
+        name = re.sub(r"\s+", " ", name.lower()).strip()
+        fx = self.presets_of(ctx.guild.id).get(name)
+        if fx is None:
+            raise ModError("I don't have a preset with that name. See `" + ctx.clean_prefix + "fxpreset list`.")
+        player = self.need_player(ctx)
+        state = self.state(ctx.guild.id)
+        before = self.snapshot(state)
+        self.restore(state, fx)
+        try:
+            skipped = await self.apply_filters(player, state)
+        except (pomice.FilterInvalidArgument, pomice.FilterTagInvalid, pomice.FilterTagAlreadyInUse):
+            self.restore(state, before)
+            raise ModError("I couldn't change the sound just now. Try again.")
+        await ctx.reply(f"Loaded **{name}**." + self.plugin_note(skipped), mention_author=False, allowed_mentions=NO_MENTIONS)
+
+    @fxpreset.command(name="delete", aliases=["remove"])
+    @commands.has_guild_permissions(manage_guild=True)
+    async def fxpreset_delete(self, ctx, *, name: str):
+        """Deletes a saved preset. Usage: !fxpreset delete late night"""
+        name = re.sub(r"\s+", " ", name.lower()).strip()
+        if self.presets_of(ctx.guild.id).pop(name, None) is None:
+            raise ModError("I don't have a preset with that name.")
+        self.store.save()
+        await ctx.reply(f"Deleted **{name}**.", mention_author=False, allowed_mentions=NO_MENTIONS)
 
     @commands.command(name="seek")
     @commands.guild_only()
