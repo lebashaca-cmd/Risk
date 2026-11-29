@@ -45,7 +45,7 @@ CATEGORY_BY_COG = {
     "FunPlus": "Fun",
     "CommunityPlus": "Community",
     "UtilityPlus": "Utility",
-    "VIPExtra": "VIP", "VIPMore": "VIP", "GamesMore": "Fun", "GifsMore": "Fun", "Music": "Music",
+    "VIPExtra": "VIP", "VIPMore": "VIP", "GamesMore": "Fun", "GifsMore": "Fun", "Music": "Music", "MusicPanel": "Music",
     "AITools": "AI", "DataRequests": "Info", "AIMore": "AI", "FunMore": "Fun", "UtilityMore": "Utility", "CommunityMore": "Community",
 }
 ORDER = ["Info", "Utility", "Moderation", "Fun", "Music", "Economy", "Levels", "Community", "Tickets", "Server logs", "Welcome", "AI", "Lookups"]
@@ -205,19 +205,49 @@ class CommandsList(commands.Cog):
     def category_embed(self, prefix, name, items):
         return self.category_embeds(prefix, name, items)[0]
 
-    @commands.command(name="commands")
-    async def commands_list(self, ctx):
-        """Shows all commands and what they do. Usage: !commands"""
-        await self.open_commands(ctx)
+    @commands.command(name="commands", aliases=["cmd", "command", "cmds"])
+    async def commands_list(self, ctx, *, category: str = None):
+        """Sends you a private list of all commands (or one category) in a DM, so the server doesn't see it. Usage: !cmd | !cmd music | !cmd vip"""
+        categories = self.gather()
+        match = None
+        if category:
+            match = self.find_category(category, categories)
+            if match is None:
+                names = ", ".join(f"`{n}`" for n in categories)
+                await ctx.reply(f"I don't have a category called `{category.strip()[:30]}`. Categories: {names}.", mention_author=False, allowed_mentions=discord.AllowedMentions.none())
+                return
+        await self.open_commands(ctx, category=match, private=True)
 
+    @staticmethod
+    def find_category(text, categories):
+        """A category by name: exact, then the start of a name (mod -> Moderation), then any part of one (logs -> Server logs)."""
+        wanted = " ".join(text.lower().split())
+        names = list(categories)
+        for test in (lambda n: n.lower() == wanted, lambda n: n.lower().startswith(wanted), lambda n: wanted in n.lower()):
+            found = [n for n in names if test(n)]
+            if found:
+                return found[0]
+        return None
 
-    async def open_commands(self, ctx):
+    async def open_commands(self, ctx, category=None, private=False):
         categories = self.gather()
         prefix = ctx.prefix or "!"
         view = CommandsView(self, ctx.author.id, prefix, categories)
-        view.pages = [self.overview(prefix, categories)]
+        view.pages = self.category_embeds(prefix, category, categories[category]) if category else [self.overview(prefix, categories)]
         view.refresh()
-        view.message = await ctx.send(embed=view.pages[0], view=view)
+        if not private:
+            view.message = await ctx.send(embed=view.pages[0], view=view)
+            return
+        try:
+            view.message = await ctx.author.send(embed=view.pages[0], view=view)
+        except discord.HTTPException:
+            await ctx.reply("I couldn't DM you. Open your DMs for this server (Server menu, Privacy Settings, Direct Messages) and try again.", mention_author=False)
+            return
+        if ctx.guild is not None:
+            try:
+                await ctx.message.add_reaction("📬")
+            except discord.HTTPException:
+                await ctx.reply("Sent you a DM.", mention_author=False)
 
     def command_embed(self, prefix, cmd):
         """Details for one command: what it does, how to use it, its other names and subcommands."""

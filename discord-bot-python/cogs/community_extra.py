@@ -1,3 +1,4 @@
+import asyncio
 import re
 import time
 from datetime import datetime, timedelta, timezone
@@ -86,6 +87,7 @@ class CommunityExtra(commands.Cog):
         data.setdefault("report_channel", None)
         data.setdefault("rules", "")
         data.setdefault("verify", {})
+        data.setdefault("verify_lock", None)
         data.setdefault("counting", {"channel": None, "number": 0, "last": None, "best": 0})
         return data
 
@@ -347,11 +349,159 @@ class CommunityExtra(commands.Cog):
         if not (permissions.send_messages and permissions.embed_links):
             await ctx.reply(f"I need Send Messages and Embed Links in {channel.mention}.", mention_author=False)
             return
+        hideable = self.hideable_channels(ctx.guild, channel)
+        lock = False
+        if hideable:
+            prompt = await ctx.reply(
+                f"Do you want the server hidden until people verify? I would hide **{len(hideable)}** channels from everyone without {role.mention}, and hide {channel.mention} again once they verify. "
+                f"Channels that are already private stay as they are, and `{ctx.clean_prefix}verifyunlock` puts everything back.\nReply **yes** to do that, or **no** to only post the button.",
+                mention_author=False, allowed_mentions=NO_MENTIONS)
+            try:
+                answer = await self.bot.wait_for("message", timeout=45, check=lambda m: m.author == ctx.author and m.channel == ctx.channel and m.content.strip().lower() in ("yes", "y", "no", "n"))
+                lock = answer.content.strip().lower() in ("yes", "y")
+            except asyncio.TimeoutError:
+                await prompt.reply("No answer, so I'll only post the button.", mention_author=False)
         embed = discord.Embed(title="✅ Verify", description=f"Press the button to get {role.mention} and see the rest of the server.", color=discord.Color.green())
         message = await channel.send(embed=embed, view=VerifyView(), allowed_mentions=NO_MENTIONS)
         self.cfg(ctx.guild.id)["verify"][str(message.id)] = role.id
         self.store.save()
-        await ctx.reply(f"Verify button posted in {channel.mention}.", mention_author=False)
+        if not lock:
+            await ctx.reply(f"Verify button posted in {channel.mention}.", mention_author=False)
+            return
+        working = await ctx.reply(f"Verify button posted in {channel.mention}. Hiding channels now, this can take a minute...", mention_author=False)
+        done, failed = await self.lock_server(ctx.guild, channel, role)
+        text = f"Done. **{done}** channels are now hidden until someone verifies, and {channel.mention} is the only channel new members see."
+        if failed:
+            text += f"\nI couldn't change {failed} channel{'s' if failed != 1 else ''} (I need Manage Permissions there)."
+        text += f"\nStaff who aren't Administrators and don't have {role.mention} may need it too. `{ctx.clean_prefix}verifyunlock` undoes all of this."
+        await working.edit(content=text)
+
+    # ---- hiding the server until someone verifies
+    STAFF_PERMISSIONS = ("manage_guild", "manage_channels", "manage_messages", "kick_members", "ban_members", "moderate_members")
+
+    def staff_roles(self, guild, verified):
+        roles = [r for r in guild.roles if not r.is_default() and not r.managed and r != verified and not r.permissions.administrator
+                 and any(getattr(r.permissions, name) for name in self.STAFF_PERMISSIONS)]
+        return roles[:8]
+
+    def hideable_channels(self, guild, verify_channel):
+        """Channels everyone can see right now (so private staff channels stay private) that Risk is allowed to change."""
+        found = []
+        for ch in guild.channels:
+            if ch == verify_channel or isinstance(ch, discord.Thread):
+                continue
+            if ch.permissions_for(guild.default_role).view_channel and ch.permissions_for(guild.me).manage_roles:
+                found.append(ch)
+        return found
+
+    @staticmethod
+    def pair_of(overwrite):
+        allow, deny = overwrite.pair()
+        return None if overwrite.is_empty() else [allow.value, deny.value]
+
+    async def set_view(self, channel, target, saved, **changes):
+        """Changes some permissions for one role or member on one channel, remembering what was there so it can be put back."""
+        key = str(target.id)
+        if key not in saved:
+            saved[key] = self.pair_of(channel.overwrites_for(target))
+        overwrite = channel.overwrites_for(target)
+        overwrite.update(**changes)
+        await channel.set_permissions(target, overwrite=overwrite, reason="Verify lock")
+
+    async def lock_channel(self, guild, channel, role, saved_for_channel):
+        await self.set_view(channel, guild.default_role, saved_for_channel, view_channel=False)
+        await self.set_view(channel, role, saved_for_channel, view_channel=True)
+        await self.set_view(channel, guild.me, saved_for_channel, view_channel=True)
+        for staff in self.staff_roles(guild, role):
+            await self.set_view(channel, staff, saved_for_channel, view_channel=True)
+
+    async def lock_server(self, guild, verify_channel, role):
+        config = self.cfg(guild.id)
+        record = config.get("verify_lock") or {"saved": {}}
+        record.update({"role": role.id, "channel": verify_channel.id})
+        record.setdefault("saved", {})
+        config["verify_lock"] = record
+        done = failed = 0
+        for ch in self.hideable_channels(guild, verify_channel):
+            try:
+                await self.lock_channel(guild, ch, role, record["saved"].setdefault(str(ch.id), {}))
+                done += 1
+            except discord.HTTPException:
+                failed += 1
+        # the verify channel: everyone can see and read it but not talk, and it disappears for people who verified
+        saved = record["saved"].setdefault(str(verify_channel.id), {})
+        try:
+            await self.set_view(verify_channel, guild.default_role, saved, view_channel=True, read_message_history=True, send_messages=False, add_reactions=False, create_public_threads=False, create_private_threads=False)
+            await self.set_view(verify_channel, role, saved, view_channel=False)
+            await self.set_view(verify_channel, guild.me, saved, view_channel=True, send_messages=True, embed_links=True)
+            for staff in self.staff_roles(guild, role):
+                await self.set_view(verify_channel, staff, saved, view_channel=True)
+        except discord.HTTPException:
+            failed += 1
+        self.store.save()
+        return done, failed
+
+    @commands.command(name="verifylock", aliases=["verifyrefresh"])
+    @commands.has_permissions(manage_roles=True)
+    async def verifylock(self, ctx):
+        """Hides any channels that were added since the verify lock was set up. Usage: !verifylock"""
+        record = self.cfg(ctx.guild.id).get("verify_lock")
+        role = ctx.guild.get_role(record["role"]) if record else None
+        channel = ctx.guild.get_channel(record["channel"]) if record else None
+        if role is None or channel is None:
+            await ctx.reply(f"The verify lock isn't set up. Run `{ctx.clean_prefix}verifysetup #channel @role` and answer yes.", mention_author=False)
+            return
+        async with ctx.typing():
+            done, failed = await self.lock_server(ctx.guild, channel, role)
+        await ctx.reply(f"Checked the server: hid **{done}** more channel{'s' if done != 1 else ''}." + (f" I couldn't change {failed}." if failed else ""), mention_author=False)
+
+    @commands.command(name="verifyunlock")
+    @commands.has_permissions(manage_roles=True)
+    async def verifyunlock(self, ctx):
+        """Undoes the verify lock and puts every channel's permissions back the way they were. Usage: !verifyunlock"""
+        config = self.cfg(ctx.guild.id)
+        record = config.get("verify_lock")
+        if not record:
+            await ctx.reply("The verify lock isn't on.", mention_author=False)
+            return
+        async with ctx.typing():
+            restored = failed = 0
+            for channel_id, saved in record["saved"].items():
+                channel = ctx.guild.get_channel(int(channel_id))
+                if channel is None:
+                    continue
+                for target_id, pair in saved.items():
+                    target = ctx.guild.get_role(int(target_id)) or ctx.guild.get_member(int(target_id))
+                    if target is None:
+                        continue
+                    overwrite = None if pair is None else discord.PermissionOverwrite.from_pair(discord.Permissions(pair[0]), discord.Permissions(pair[1]))
+                    try:
+                        await channel.set_permissions(target, overwrite=overwrite, reason="Verify unlock")
+                    except discord.HTTPException:
+                        failed += 1
+                restored += 1
+        config["verify_lock"] = None
+        self.store.save()
+        await ctx.reply(f"Put **{restored}** channels back the way they were." + (f" {failed} changes failed." if failed else ""), mention_author=False)
+
+    @commands.Cog.listener()
+    async def on_guild_channel_create(self, channel):
+        """A channel made after the lock is hidden from unverified people too."""
+        if isinstance(channel, discord.Thread):
+            return
+        record = self.cfg(channel.guild.id).get("verify_lock")
+        if not record:
+            return
+        role = channel.guild.get_role(record["role"])
+        if role is None or channel.id == record["channel"]:
+            return
+        if not (channel.permissions_for(channel.guild.default_role).view_channel and channel.permissions_for(channel.guild.me).manage_roles):
+            return
+        try:
+            await self.lock_channel(channel.guild, channel, role, record["saved"].setdefault(str(channel.id), {}))
+            self.store.save()
+        except discord.HTTPException:
+            pass
 
     async def handle_verify(self, interaction):
         role_id = self.cfg(interaction.guild_id)["verify"].get(str(interaction.message.id)) if interaction.guild_id else None
