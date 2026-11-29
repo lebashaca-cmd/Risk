@@ -73,7 +73,13 @@ class GiveRole(commands.Cog):
         roles = [role for role in guild.roles if role != guild.default_role]
         exact = [role for role in roles if role.name.casefold() == query.casefold()]
 
-        if len(exact) == 1:
+        # A role mention (<@&id>) or a raw role ID picks that role directly.
+        id_match = re.fullmatch(r"<@&(\d+)>|(\d{15,22})", query)
+        by_id = guild.get_role(int(id_match.group(1) or id_match.group(2))) if id_match else None
+
+        if by_id is not None and by_id != guild.default_role:
+            role = by_id
+        elif len(exact) == 1:
             role = exact[0]
         else:
             # Fuzzy matching supports partial words and minor typos, but only
