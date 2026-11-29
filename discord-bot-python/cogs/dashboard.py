@@ -812,12 +812,13 @@ class Dashboard(commands.Cog):
 
         def modefx(key):
             mode = MODES[key]
-            return {"eq": list(PRESETS[mode["eq"]]) if "eq" in mode else [0.0] * 15, "bass": mode.get("bass", 0), "speed": mode.get("speed", 1.0), "pitch": mode.get("pitch", 1.0), **{n: bool(mode.get(n)) for n in TOGGLES}}
+            return {"eq": list(PRESETS[mode["eq"]]) if "eq" in mode else [0.0] * 15, "bass": mode.get("bass", 0), "speed": mode.get("speed", 1.0), "pitch": mode.get("pitch", 1.0), "reverb": mode.get("reverb", 0), **{n: bool(mode.get(n)) for n in TOGGLES}}
         cog = self.bot.get_cog("Music")
         saved = cog.settings_for(guild.id)
         return {"volume": saved["volume"], "bass": saved["bass"], "announce": bool(saved["announce"]), "status": bool(saved["status"]), "dj": str(saved["dj"]) if saved["dj"] else None,
                 "eq": clean_eq(saved["eq"]) or [0.0] * 15, "speed": saved["speed"], "pitch": saved["pitch"],
-                **{n: bool(saved[n]) for n in TOGGLES}, "stay": bool(saved["stay"]),
+                **{n: bool(saved[n]) for n in TOGGLES}, "stay": bool(saved["stay"]), "reverb": int(saved["reverb"]), "autodj": bool(saved["autodj"]), "vibe": str(saved["vibe"] or ""),
+                "custom": cog.presets_of(guild.id),
                 "bands": list(BANDS), "presets": PRESETS, "modes": {k: modefx(k) for k in MODES},
                 "ready": cog.problem is None and cog.node is not None, "problem": cog.problem}
 
@@ -825,7 +826,7 @@ class Dashboard(commands.Cog):
         from cogs.music import TOGGLES, clean_eq
         cog = self.bot.get_cog("Music")
         current = cog.settings_for(guild.id)
-        keys = ("volume", "bass", "announce", "status", "stay", "dj", "eq", "speed", "pitch") + TOGGLES
+        keys = ("volume", "bass", "announce", "status", "stay", "dj", "eq", "speed", "pitch", "reverb", "autodj", "vibe") + TOGGLES
         merged = {**self.read_music(guild), **{k: v for k, v in body.items() if k in keys}}
         eq = clean_eq(merged["eq"])
         if eq is None:
@@ -833,12 +834,26 @@ class Dashboard(commands.Cog):
         entry = {"volume": as_int(merged["volume"], "Default volume", 1, 150), "bass": as_int(merged["bass"], "Default bass", 0, 100),
                  "announce": as_bool(merged["announce"], "Now-playing messages"), "status": as_bool(merged["status"], "Voice channel status"), "dj": pick_role(guild, merged["dj"], "DJ role"),
                  "eq": eq, "speed": round(as_float(merged["speed"], "Speed", 0.5, 2), 2), "pitch": round(as_float(merged["pitch"], "Pitch", 0.5, 2), 2),
-                 "stay": as_bool(merged["stay"], "24/7 mode")}
-        for name, label in (("rotation", "8D audio"), ("karaoke", "Karaoke"), ("tremolo", "Tremolo"), ("vibrato", "Vibrato"), ("muffled", "Muffled sound"), ("mono", "Mono")):
+                 "stay": as_bool(merged["stay"], "24/7 mode"), "reverb": as_int(merged["reverb"], "Reverb", 0, 100),
+                 "autodj": as_bool(merged["autodj"], "Auto DJ"), "vibe": as_text(merged["vibe"], "DJ vibe", 60)}
+        for name, label in (("rotation", "8D audio"), ("karaoke", "Karaoke"), ("tremolo", "Tremolo"), ("vibrato", "Vibrato"), ("muffled", "Muffled sound"), ("mono", "Mono"), ("echo", "Echo")):
             entry[name] = as_bool(merged[name], label)
-        if entry == {k: current[k] for k in entry} and str(guild.id) not in cog.store.data["settings"]:
+        if "custom" not in body and entry == {k: current[k] for k in entry} and str(guild.id) not in cog.store.data["settings"]:
             return
         cog.store.data["settings"][str(guild.id)] = entry
+        if "custom" in body:  # the saved presets list, replaced as a whole
+            from cogs.music import MAX_CUSTOM_PRESETS, clean_fx
+            raw = body["custom"]
+            if not isinstance(raw, dict) or len(raw) > MAX_CUSTOM_PRESETS:
+                raise ApiError(400, f"You can save up to {MAX_CUSTOM_PRESETS} presets.")
+            cleaned = {}
+            for name, fx in raw.items():
+                key = " ".join(str(name).lower().split())[:24]
+                fixed = clean_fx(fx)
+                if not key or fixed is None:
+                    raise ApiError(400, f"The preset \"{str(name)[:24]}\" isn't valid.")
+                cleaned[key] = fixed
+            cog.store.data.setdefault("presets", {})[str(guild.id)] = cleaned
         cog.store.save()
         self.bot.loop.create_task(cog.apply_to_guild(guild))  # change a song that's already playing
 

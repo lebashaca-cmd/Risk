@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T07:49:53+00:00",
+  "generatedAt": "2026-11-29T08:10:31+00:00",
   "prefixes": [
     "!",
     "?",
@@ -5679,6 +5679,16 @@
       "permission": "Manage Channels"
     },
     {
+      "name": "autodj",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Auto DJ: when the queue runs out, Risk picks more songs. Optionally give it a vibe.",
+      "examples": [
+        "on | !autodj lofi hip hop | !autodj any | !autodj off"
+      ],
+      "permission": null
+    },
+    {
       "name": "autoreact",
       "kind": "prefix",
       "category": "VIP",
@@ -5886,6 +5896,56 @@
       "description": "VIP Lifetime. Shows this server's founding supporter card.",
       "examples": [
         ""
+      ],
+      "permission": null
+    },
+    {
+      "name": "fxpreset",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Saved sound presets for this server: your own mix of equalizer, bass, speed, pitch and effects.",
+      "examples": [
+        "list | save <name> | load <name> | delete <name>"
+      ],
+      "permission": null
+    },
+    {
+      "name": "fxpreset delete",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Deletes a saved preset.",
+      "examples": [
+        "late night"
+      ],
+      "permission": null
+    },
+    {
+      "name": "fxpreset list",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Lists this server's saved sound presets.",
+      "examples": [
+        ""
+      ],
+      "permission": null
+    },
+    {
+      "name": "fxpreset load",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Applies a saved preset to the music.",
+      "examples": [
+        "late night"
+      ],
+      "permission": null
+    },
+    {
+      "name": "fxpreset save",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Saves the sound that's playing right now as a preset.",
+      "examples": [
+        "late night"
       ],
       "permission": null
     },

@@ -358,6 +358,7 @@ export const music = (draft, meta, changed) => {
     const bassSlider = slider("Bass boost", draft.bass, 0, 100, 5, (v) => `${v}%`, (v) => { draft.bass = v; changed(); });
     const speedSlider = slider("Speed", draft.speed, 0.5, 2, 0.05, (v) => `${v.toFixed(2)}x`, (v) => { draft.speed = v; changed(); });
     const pitchSlider = slider("Pitch", draft.pitch, 0.5, 2, 0.05, (v) => `${v.toFixed(2)}x`, (v) => { draft.pitch = v; changed(); });
+    const reverbSlider = slider("Reverb", draft.reverb, 0, 100, 5, (v) => `${v}%`, (v) => { draft.reverb = v; changed(); });
     const effectList = [
         ["rotation", "8D audio", "The sound slowly circles your head. Best in headphones."],
         ["karaoke", "Karaoke", "Tries to remove the singer's voice."],
@@ -365,6 +366,7 @@ export const music = (draft, meta, changed) => {
         ["vibrato", "Vibrato", "The pitch wobbles."],
         ["muffled", "Muffled", "Cuts the high notes, like the music is behind a wall."],
         ["mono", "Mono", "Both ears hear the same thing."],
+        ["echo", "Echo", "Repeats the sound after a short delay. Replaces reverb while it's on. Needs the LavaDSPX plugin."],
     ];
     const effectRows = effectList.map(([key, label, hint]) => {
         const el = toggle(label, hint, draft[key], (v) => { draft[key] = v; changed(); });
@@ -378,6 +380,8 @@ export const music = (draft, meta, changed) => {
             draft.bass = fx.bass;
             draft.speed = fx.speed;
             draft.pitch = fx.pitch;
+            draft.reverb = fx.reverb;
+            reverbSlider.set(fx.reverb);
             for (const row of effectRows) {
                 draft[row.key] = fx[row.key];
                 row.box.checked = fx[row.key];
@@ -400,10 +404,71 @@ export const music = (draft, meta, changed) => {
         });
         chips.appendChild(chip);
     }
+    // Saved presets: the server's own mixes
+    const customList = h("div", { class: "dash-list" });
+    const fxNow = () => ({
+        eq: [...draft.eq], bass: draft.bass, reverb: draft.reverb, speed: draft.speed, pitch: draft.pitch,
+        rotation: draft.rotation, karaoke: draft.karaoke, tremolo: draft.tremolo, vibrato: draft.vibrato, muffled: draft.muffled, mono: draft.mono, echo: draft.echo,
+    });
+    const applyFx = (fx) => {
+        draft.eq = [...fx.eq];
+        draft.bass = fx.bass;
+        draft.speed = fx.speed;
+        draft.pitch = fx.pitch;
+        draft.reverb = fx.reverb;
+        for (const row of effectRows) {
+            draft[row.key] = fx[row.key];
+            row.box.checked = fx[row.key];
+        }
+        bassSlider.set(fx.bass);
+        speedSlider.set(fx.speed);
+        pitchSlider.set(fx.pitch);
+        reverbSlider.set(fx.reverb);
+        redraw();
+        changed();
+    };
+    const drawCustom = () => {
+        customList.replaceChildren();
+        const names = Object.keys(draft.custom).sort();
+        if (names.length === 0)
+            customList.appendChild(h("p", { class: "dash-hint" }, "No saved presets yet. Set the sound you like, name it below and save it."));
+        for (const name of names) {
+            const load = h("button", { type: "button", class: "btn btn-quiet btn-small" }, "Use");
+            load.addEventListener("click", () => applyFx(draft.custom[name]));
+            const del = h("button", { type: "button", class: "btn btn-quiet btn-small" }, "Delete");
+            del.addEventListener("click", () => {
+                delete draft.custom[name];
+                drawCustom();
+                changed();
+            });
+            customList.appendChild(h("div", { class: "fx-preset-row" }, h("span", { class: "fx-preset-name" }, name), load, del));
+        }
+    };
+    drawCustom();
+    const presetName = h("input", { type: "text", class: "dash-input", maxlength: 24, placeholder: "Name, like late night", "aria-label": "Preset name" });
+    const savePreset = h("button", { type: "button", class: "btn btn-small" }, "Save current sound");
+    savePreset.addEventListener("click", () => {
+        const name = presetName.value.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 24);
+        if (!name) {
+            toast("Give the preset a name first.");
+            return;
+        }
+        if (!(name in draft.custom) && Object.keys(draft.custom).length >= 15) {
+            toast("You can save up to 15 presets. Delete one first.");
+            return;
+        }
+        draft.custom[name] = fxNow();
+        presetName.value = "";
+        drawCustom();
+        changed();
+        toast(`Saved "${name}". Press Save changes to keep it.`);
+    });
     return [
+        group("Auto DJ", "When the queue runs out, Risk picks more songs on its own and keeps going until someone stops it. Give it a vibe to stay in one style, or leave the vibe empty to pick songs like what just played.", toggle("Auto DJ", "Risk keeps the music going after the queue ends.", draft.autodj, (v) => { draft.autodj = v; changed(); }), textInput("Vibe", draft.vibe, (v) => { draft.vibe = v; changed(); }, { max: 60, placeholder: "lofi, 90s rock, phonk", hint: "Optional. Used for what Risk searches for." })),
         group("Sound modes", "One click sets the whole sound: the equalizer, bass, speed, pitch and effects below. Pick Normal to clear everything. You can fine-tune after.", modeChips),
         group("Equalizer", "Drag a band up to boost it or down to cut it. Low bands are bass, middle bands are voices, high bands are treble. The bars and curve show the shape you set, not the live song. Anything you save applies right away to music that's already playing.", status, chips, stage),
-        group("Bass and effects", "Bass adds extra boost to the lowest bands on top of the equalizer.", bassSlider.el, speedSlider.el, pitchSlider.el, ...effectRows.map((row) => row.el)),
+        group("Saved presets", "Your own sound mixes. Anyone controlling the music can load one with !fxpreset load <name>. Press Save changes to keep your list.", customList, h("div", { class: "fx-preset-add" }, presetName, savePreset)),
+        group("Bass and effects", "Bass adds extra boost to the lowest bands on top of the equalizer.", bassSlider.el, speedSlider.el, pitchSlider.el, reverbSlider.el, h("p", { class: "dash-hint" }, "Reverb and echo only work if the music server has the LavaDSPX plugin. Without it Risk skips them and says so."), ...effectRows.map((row) => row.el)),
         group("Player", "Where the player starts each time Risk joins a voice channel. Anyone in the channel can still change these with chat commands while music plays.", numberInput("Default volume", draft.volume, (v) => { draft.volume = v; changed(); }, 1, 150, 1, "1 to 150. Above 100 can sound distorted."), selectInput("DJ role", roles, draft.dj ?? "", (v) => { draft.dj = v === "" ? null : v; changed(); }, "People with Manage Server can always control the music."), toggle("Send a message when a new song starts", "Posts the song in the channel where !play was used.", draft.announce, (v) => { draft.announce = v; changed(); }), toggle("Stay in the voice channel (24/7)", "Risk won't leave when the music stops or the channel empties. Use !stop to make it leave.", draft.stay, (v) => { draft.stay = v; changed(); }), toggle("Show the song in the voice channel status", "Sets the line under the voice channel's name to what's playing and clears it when the music stops. Risk needs the Set Voice Channel Status permission.", draft.status, (v) => { draft.status = v; changed(); })),
     ];
 };
