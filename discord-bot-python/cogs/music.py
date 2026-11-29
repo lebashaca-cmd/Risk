@@ -82,6 +82,7 @@ class GuildMusic:
     def __init__(self, volume=60, bass=0, saved=None):
         saved = saved or DEFAULTS
         self.bass = bass  # 0 to 100 percent
+        self.retried = None  # the track already retried after an error
         self.status_channel = None  # the voice channel whose status Risk set, so it can clear it
         self.status_text = None
         self.eq = list(saved.get("eq") or FLAT)
@@ -372,6 +373,7 @@ class Music(commands.Cog, name="Music"):
             return
         track = state.queue.pop(0)
         state.current = track
+        state.retried = None
         self.cancel_idle(state)
         try:
             await player.play(track)
@@ -401,23 +403,40 @@ class Music(commands.Cog, name="Music"):
     @commands.Cog.listener()
     async def on_pomice_track_end(self, player, track, reason):
         state = self.state(player.guild.id)
-        if str(reason).lower() in ("replaced", "stopped", "cleanup"):
-            return  # we stopped it on purpose and already moved on
+        if str(reason).lower().replace("_", "") in ("replaced", "stopped", "cleanup", "loadfailed"):
+            return  # we stopped it on purpose, or the error event below is already handling it
         if track is not None and state.loop == "track":
             state.queue.insert(0, track)
         elif track is not None and state.loop == "queue":
             state.queue.append(track)
         await self.start_next(player)
 
-    @commands.Cog.listener()
-    async def on_pomice_track_stuck(self, player, track, threshold):
+    async def retry_or_skip(self, player, track, why):
+        """A track failed partway. Try the same song once from where it stopped, and only skip it if that fails too."""
+        state = self.state(player.guild.id)
+        key = getattr(track, "track_id", None) or getattr(track, "uri", None)
+        if track is not None and state.current is track and state.retried != key:
+            state.retried = key
+            try:
+                await asyncio.sleep(1)
+                await player.play(track, start=max(0, int(player.position or 0)))
+                return
+            except Exception as error:
+                print(f"[music] retry failed ({type(error).__name__})")
+        title = getattr(track, "title", "that track")[:80]
+        reason = f" ({why[:120]})" if why else ""
+        await self.notify(state, f"Something went wrong playing **{title}**{reason}, skipping it.")
         await self.start_next(player)
 
     @commands.Cog.listener()
+    async def on_pomice_track_stuck(self, player, track, threshold):
+        print(f"[music] track stuck: {getattr(track, 'title', '?')}")
+        await self.retry_or_skip(player, track, "it got stuck")
+
+    @commands.Cog.listener()
     async def on_pomice_track_exception(self, player, track, error):
-        state = self.state(player.guild.id)
-        await self.notify(state, f"Something went wrong playing **{getattr(track, 'title', 'that track')[:80]}**, skipping it.")
-        await self.start_next(player)
+        print(f"[music] track exception: {getattr(track, 'title', '?')}: {error}")
+        await self.retry_or_skip(player, track, str(error or ""))
 
     @commands.Cog.listener()
     async def on_voice_state_update(self, member, before, after):
