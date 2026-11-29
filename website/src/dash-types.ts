@@ -215,6 +215,19 @@ export interface Announcement {
   on: boolean;
 }
 
+export interface MusicMode {
+  eq: number[];
+  bass: number;
+  speed: number;
+  pitch: number;
+  rotation: boolean;
+  karaoke: boolean;
+  tremolo: boolean;
+  vibrato: boolean;
+  muffled: boolean;
+  mono: boolean;
+}
+
 export interface MusicSettings {
   volume: number;
   bass: number;
@@ -226,8 +239,14 @@ export interface MusicSettings {
   pitch: number;
   rotation: boolean;
   karaoke: boolean;
+  tremolo: boolean;
+  vibrato: boolean;
+  muffled: boolean;
+  mono: boolean;
+  stay: boolean;
   bands: string[];
   presets: Record<string, number[]>;
+  modes: Record<string, MusicMode>;
   ready: boolean;
   problem: string | null;
 }

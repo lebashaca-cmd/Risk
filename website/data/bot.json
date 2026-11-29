@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T23:30:30+00:00",
+  "generatedAt": "2026-11-29T07:49:53+00:00",
   "prefixes": [
     "!",
     "?",
@@ -5719,6 +5719,16 @@
       "permission": "Manage Server"
     },
     {
+      "name": "back",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Goes back to the song that played before this one.",
+      "examples": [
+        ""
+      ],
+      "permission": null
+    },
+    {
       "name": "bass",
       "kind": "prefix",
       "category": "Music",
@@ -5858,6 +5868,16 @@
         ""
       ],
       "permission": "Manage Server"
+    },
+    {
+      "name": "forward",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Jumps forward in the song (10 seconds by default, up to 10 minutes).",
+      "examples": [
+        "30"
+      ],
+      "permission": null
     },
     {
       "name": "founder",
@@ -6040,6 +6060,16 @@
       "permission": "Manage Channels"
     },
     {
+      "name": "mono",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Toggles mono, where both ears hear the same thing.",
+      "examples": [
+        ""
+      ],
+      "permission": null
+    },
+    {
       "name": "motd",
       "kind": "prefix",
       "category": "VIP",
@@ -6068,6 +6098,26 @@
         "<text>"
       ],
       "permission": "Manage Server"
+    },
+    {
+      "name": "move",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Moves a song to another place in the queue.",
+      "examples": [
+        "5 1"
+      ],
+      "permission": null
+    },
+    {
+      "name": "muffle",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Toggles a muffled, behind-a-wall sound that cuts the high notes.",
+      "examples": [
+        ""
+      ],
+      "permission": null
     },
     {
       "name": "nightcore",
@@ -6130,6 +6180,16 @@
       "permission": null
     },
     {
+      "name": "playnext",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Adds a song to the front of the queue so it plays next.",
+      "examples": [
+        "song name"
+      ],
+      "permission": null
+    },
+    {
       "name": "queue",
       "kind": "prefix",
       "category": "Music",
@@ -6160,6 +6220,16 @@
       "permission": null
     },
     {
+      "name": "replay",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Starts the current song over.",
+      "examples": [
+        ""
+      ],
+      "permission": null
+    },
+    {
       "name": "resetfx",
       "kind": "prefix",
       "category": "Music",
@@ -6180,12 +6250,32 @@
       "permission": null
     },
     {
+      "name": "rewind",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Jumps back in the song (10 seconds by default, up to 10 minutes).",
+      "examples": [
+        "30"
+      ],
+      "permission": null
+    },
+    {
       "name": "rolereport",
       "kind": "prefix",
       "category": "VIP",
       "description": "VIP. Lists a role's members, colour and permissions.",
       "examples": [
         "@role"
+      ],
+      "permission": null
+    },
+    {
+      "name": "savesong",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Sends you the song that's playing in a DM so you can find it later.",
+      "examples": [
+        ""
       ],
       "permission": null
     },
@@ -6270,6 +6360,16 @@
       "permission": null
     },
     {
+      "name": "skipto",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Skips ahead to a song in the queue by its number in `!queue`.",
+      "examples": [
+        "3"
+      ],
+      "permission": null
+    },
+    {
       "name": "slowmodeall",
       "kind": "prefix",
       "category": "VIP",
@@ -6278,6 +6378,26 @@
         "<seconds> (0 turns it off)"
       ],
       "permission": "Manage Channels"
+    },
+    {
+      "name": "songhistory",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Shows the songs that played recently.",
+      "examples": [
+        ""
+      ],
+      "permission": null
+    },
+    {
+      "name": "soundmode",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Changes the whole sound at once. Modes: normal, nightcore, vaporwave, slowed, daycore, chipmunk, deep, lofi, underwater, telephone, radio, club, party, concert, 8d, karaoke, wobble.",
+      "examples": [
+        "nightcore"
+      ],
+      "permission": null
     },
     {
       "name": "speed",
@@ -6294,6 +6414,16 @@
       "kind": "prefix",
       "category": "VIP",
       "description": "VIP White. Lists the staff, grouped by their top role.",
+      "examples": [
+        ""
+      ],
+      "permission": null
+    },
+    {
+      "name": "stay",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Toggles 24/7 mode, where Risk stays in the voice channel instead of leaving when it's quiet.",
       "examples": [
         ""
       ],
@@ -6330,6 +6460,16 @@
       "permission": null
     },
     {
+      "name": "tremolo",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Toggles tremolo, where the volume pulses up and down.",
+      "examples": [
+        ""
+      ],
+      "permission": null
+    },
+    {
       "name": "unlockall",
       "kind": "prefix",
       "category": "VIP",
@@ -6356,6 +6496,16 @@
       "description": "VIP. A detailed report on a member: dates, roles, level and money.",
       "examples": [
         "[@member]"
+      ],
+      "permission": null
+    },
+    {
+      "name": "vibrato",
+      "kind": "prefix",
+      "category": "Music",
+      "description": "Toggles vibrato, where the pitch wobbles.",
+      "examples": [
+        ""
       ],
       "permission": null
     },

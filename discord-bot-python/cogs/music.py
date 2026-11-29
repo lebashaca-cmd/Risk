@@ -48,7 +48,31 @@ PRESETS = {
     "loudness": [0.25, 0.2, 0.14, 0.05, 0, -0.04, -0.04, 0, 0, 0.04, 0.1, 0.16, 0.2, 0.22, 0.2],
 }
 MAX_SEARCH_LENGTH = 20 * 60 * 1000  # a name search prefers songs shorter than this (milliseconds)
-DEFAULTS = {"volume": 60, "bass": 0, "announce": True, "status": True, "dj": None, "eq": FLAT, "speed": 1.0, "pitch": 1.0, "rotation": False, "karaoke": False}
+TOGGLES = ("rotation", "karaoke", "tremolo", "vibrato", "muffled", "mono")  # effects that are simply on or off
+DEFAULTS = {"volume": 60, "bass": 0, "announce": True, "status": True, "stay": False, "dj": None, "eq": FLAT, "speed": 1.0, "pitch": 1.0,
+            "rotation": False, "karaoke": False, "tremolo": False, "vibrato": False, "muffled": False, "mono": False}
+# Sound modes: each one sets the whole sound (anything not listed goes back to normal).
+MODES = {
+    "normal": {},
+    "nightcore": {"speed": 1.2, "pitch": 1.2},
+    "vaporwave": {"speed": 0.8, "pitch": 0.8, "muffled": True},
+    "slowed": {"speed": 0.85, "pitch": 0.85, "bass": 20},
+    "daycore": {"speed": 0.8},
+    "chipmunk": {"pitch": 1.6},
+    "deep": {"pitch": 0.7},
+    "lofi": {"speed": 0.92, "pitch": 0.96, "muffled": True, "bass": 25},
+    "underwater": {"muffled": True, "vibrato": True, "pitch": 0.95},
+    "telephone": {"mono": True, "eq": "vocal", "muffled": True},
+    "radio": {"mono": True, "eq": "vocal"},
+    "club": {"eq": "electronic", "bass": 60},
+    "party": {"eq": "bass boost", "bass": 70, "tremolo": True},
+    "concert": {"eq": "rock", "rotation": True},
+    "8d": {"rotation": True},
+    "karaoke": {"karaoke": True},
+    "wobble": {"tremolo": True, "vibrato": True},
+}
+MAX_HISTORY = 25
+
 
 
 def clean_eq(values):
@@ -90,6 +114,11 @@ class GuildMusic:
         self.pitch = saved.get("pitch", 1.0)
         self.rotation = bool(saved.get("rotation"))
         self.karaoke = bool(saved.get("karaoke"))
+        self.tremolo = bool(saved.get("tremolo"))
+        self.vibrato = bool(saved.get("vibrato"))
+        self.muffled = bool(saved.get("muffled"))
+        self.mono = bool(saved.get("mono"))
+        self.history = []  # songs that already played, newest last
         self.queue = []  # tracks waiting, in order
         self.current = None
         self.loop = "off"
@@ -186,11 +215,12 @@ class Music(commands.Cog, name="Music"):
         state.volume, state.bass = saved["volume"], saved["bass"]
         state.eq = list(clean_eq(saved["eq"]) or FLAT)
         state.speed, state.pitch = saved["speed"], saved["pitch"]
-        state.rotation, state.karaoke = bool(saved["rotation"]), bool(saved["karaoke"])
+        for name in TOGGLES:
+            setattr(state, name, bool(saved[name]))
 
     async def apply_filters(self, player, state):
         """Sends the equalizer (with bass), speed/pitch, 8D and karaoke to Lavalink. Anything at its default is removed."""
-        for tag in ("eq", "timescale", "rotation", "karaoke"):
+        for tag in ("eq", "timescale", "rotation", "karaoke", "tremolo", "vibrato", "muffled", "mono"):
             if player.filters.has_filter(filter_tag=tag):
                 await player.remove_filter(tag)
         levels = final_levels(state.eq, state.bass)
@@ -202,6 +232,14 @@ class Music(commands.Cog, name="Music"):
             await player.add_filter(pomice.Rotation(tag="rotation", rotation_hertz=0.2))
         if state.karaoke:
             await player.add_filter(pomice.Karaoke(tag="karaoke"))
+        if state.tremolo:
+            await player.add_filter(pomice.Tremolo(tag="tremolo", frequency=3.0, depth=0.5))
+        if state.vibrato:
+            await player.add_filter(pomice.Vibrato(tag="vibrato", frequency=3.0, depth=0.4))
+        if state.muffled:
+            await player.add_filter(pomice.LowPass(tag="muffled", smoothing=25))
+        if state.mono:
+            await player.add_filter(pomice.ChannelMix(tag="mono", left_to_left=0.5, right_to_right=0.5, left_to_right=0.5, right_to_left=0.5))
 
     async def apply_to_guild(self, guild):
         """Pushes the saved settings to a song that's already playing (used by the dashboard)."""
@@ -293,6 +331,8 @@ class Music(commands.Cog, name="Music"):
     def schedule_idle(self, guild, player):
         state = self.state(guild.id)
         self.cancel_idle(state)
+        if self.settings_for(guild.id)["stay"]:
+            return  # 24/7 mode: stay in the channel
 
         async def leave_later():
             try:
@@ -361,6 +401,9 @@ class Music(commands.Cog, name="Music"):
         """Plays the next waiting track, or goes quiet and waits to leave."""
         guild = player.guild
         state = self.state(guild.id)
+        if state.current is not None:
+            state.history.append(state.current)
+            del state.history[:-MAX_HISTORY]
         if not state.queue:
             state.current = None
             if player.is_playing:  # skipped the last song: nothing follows it, so actually stop it
@@ -453,7 +496,7 @@ class Music(commands.Cog, name="Music"):
                 if state.status_channel == before.channel.id:
                     await self.set_status(member.guild, None)
             return
-        if not any(not m.bot for m in player.channel.members):
+        if not any(not m.bot for m in player.channel.members) and not self.settings_for(member.guild.id)["stay"]:
             await asyncio.sleep(60)
             if player.is_connected and not any(not m.bot for m in player.channel.members):
                 await self.stop_all(member.guild, player)
@@ -464,6 +507,16 @@ class Music(commands.Cog, name="Music"):
     @commands.cooldown(1, 2, commands.BucketType.user)
     async def play(self, ctx, *, query: str):
         """Plays a song or adds it to the queue. Takes a name or a YouTube, SoundCloud or Spotify link. Usage: !play never gonna give you up | !play https://youtu.be/..."""
+        await self.enqueue(ctx, query)
+
+    @commands.command(name="playnext", aliases=["pn", "playtop"])
+    @commands.guild_only()
+    @commands.cooldown(1, 2, commands.BucketType.user)
+    async def playnext(self, ctx, *, query: str):
+        """Adds a song to the front of the queue so it plays next. Usage: !playnext song name"""
+        await self.enqueue(ctx, query, front=True)
+
+    async def enqueue(self, ctx, query, front=False):
         self.ready()
         state = self.state(ctx.guild.id)
         if len(state.queue) >= MAX_QUEUE:
@@ -496,11 +549,12 @@ class Music(commands.Cog, name="Music"):
             tracks = list(result.tracks)[:min(MAX_PLAYLIST, MAX_QUEUE - len(state.queue))]
             if not tracks:
                 raise ModError("The queue is full.")
-            state.queue.extend(tracks)
+            at = 0 if front else len(state.queue)
+            state.queue[at:at] = tracks
             summary = f"Added **{len(tracks)}** songs from **{result.name[:80]}**."
         else:
             track = result[0]
-            state.queue.append(track)
+            state.queue.insert(0 if front else len(state.queue), track)
             summary = None
         if not player.is_playing and state.current is None:
             await self.start_next(player, announce=False)
@@ -509,8 +563,8 @@ class Music(commands.Cog, name="Music"):
                 await ctx.reply(summary or None, embed=self.now_embed(first, state), mention_author=False, allowed_mentions=NO_MENTIONS)
             return
         if summary is None:
-            track = state.queue[-1]
-            embed = self.now_embed(track, state, title=f"Added to the queue (#{len(state.queue)})")
+            track = state.queue[0 if front else -1]
+            embed = self.now_embed(track, state, title="Playing next" if front else f"Added to the queue (#{len(state.queue)})")
             await ctx.reply(embed=embed, mention_author=False, allowed_mentions=NO_MENTIONS)
         else:
             await ctx.reply(summary, mention_author=False, allowed_mentions=NO_MENTIONS)
@@ -773,8 +827,196 @@ class Music(commands.Cog, name="Music"):
         """Clears the equalizer, bass, speed, pitch, 8D and karaoke. Usage: !resetfx"""
         state = self.state(ctx.guild.id)
         self.need_player(ctx)
-        state.eq, state.bass, state.speed, state.pitch, state.rotation, state.karaoke = list(FLAT), 0, 1.0, 1.0, False, False
+        self.apply_mode(state, "normal")
         await self.refilter(ctx, "All sound effects are cleared.")
+
+    @commands.command(name="soundmode", aliases=["sfx", "sound"])
+    @commands.guild_only()
+    async def mode(self, ctx, *, name: str = None):
+        """Changes the whole sound at once. Modes: normal, nightcore, vaporwave, slowed, daycore, chipmunk, deep, lofi, underwater, telephone, radio, club, party, concert, 8d, karaoke, wobble. Usage: !soundmode nightcore"""
+        if name is None:
+            await ctx.reply("Sound modes: " + ", ".join(f"`{n}`" for n in MODES) + f".\nUse `{ctx.clean_prefix}soundmode <name>`. `{ctx.clean_prefix}soundmode normal` clears everything.", mention_author=False)
+            return
+        key = name.lower().strip()
+        key = {"off": "normal", "reset": "normal", "clear": "normal", "slowedreverb": "slowed", "slowed reverb": "slowed", "8 d": "8d", "lo-fi": "lofi", "lo fi": "lofi"}.get(key, key)
+        if key not in MODES:
+            raise ModError("I don't know that mode. Try " + ", ".join(f"`{n}`" for n in MODES) + ".")
+        player = self.need_player(ctx)
+        state = self.state(ctx.guild.id)
+        before = self.snapshot(state)
+        self.apply_mode(state, key)
+        try:
+            await self.apply_filters(player, state)
+        except (pomice.FilterInvalidArgument, pomice.FilterTagInvalid, pomice.FilterTagAlreadyInUse):
+            self.restore(state, before)
+            raise ModError("I couldn't change the sound just now. Try again.")
+        await ctx.reply("Sound is back to **normal**." if key == "normal" else f"Sound mode: **{key}**.", mention_author=False)
+
+    def snapshot(self, state):
+        return {"eq": list(state.eq), "bass": state.bass, "speed": state.speed, "pitch": state.pitch, **{n: getattr(state, n) for n in TOGGLES}}
+
+    def restore(self, state, saved):
+        state.eq, state.bass, state.speed, state.pitch = list(saved["eq"]), saved["bass"], saved["speed"], saved["pitch"]
+        for n in TOGGLES:
+            setattr(state, n, saved[n])
+
+    def apply_mode(self, state, key):
+        mode = MODES[key]
+        state.eq = list(PRESETS[mode["eq"]]) if "eq" in mode else list(FLAT)
+        state.bass, state.speed, state.pitch = mode.get("bass", 0), mode.get("speed", 1.0), mode.get("pitch", 1.0)
+        for n in TOGGLES:
+            setattr(state, n, bool(mode.get(n)))
+
+    async def flip(self, ctx, attribute, label, hint=""):
+        state = self.state(ctx.guild.id)
+        self.need_player(ctx)
+        setattr(state, attribute, not getattr(state, attribute))
+        on = getattr(state, attribute)
+        try:
+            await self.refilter(ctx, f"{label} is **{'on' if on else 'off'}**.{hint if on else ''}")
+        except ModError:
+            setattr(state, attribute, not on)
+            raise
+
+    @commands.command(name="tremolo")
+    @commands.guild_only()
+    async def tremolo(self, ctx):
+        """Toggles tremolo, where the volume pulses up and down. Usage: !tremolo"""
+        await self.flip(ctx, "tremolo", "Tremolo")
+
+    @commands.command(name="vibrato")
+    @commands.guild_only()
+    async def vibrato(self, ctx):
+        """Toggles vibrato, where the pitch wobbles. Usage: !vibrato"""
+        await self.flip(ctx, "vibrato", "Vibrato")
+
+    @commands.command(name="muffle", aliases=["muffled", "lowpass"])
+    @commands.guild_only()
+    async def muffle(self, ctx):
+        """Toggles a muffled, behind-a-wall sound that cuts the high notes. Usage: !muffle"""
+        await self.flip(ctx, "muffled", "Muffled sound")
+
+    @commands.command(name="mono")
+    @commands.guild_only()
+    async def mono(self, ctx):
+        """Toggles mono, where both ears hear the same thing. Usage: !mono"""
+        await self.flip(ctx, "mono", "Mono")
+
+    @commands.command(name="skipto", aliases=["jump", "playat"])
+    @commands.guild_only()
+    async def skipto(self, ctx, number: int):
+        """Skips ahead to a song in the queue by its number in `!queue`. Usage: !skipto 3"""
+        player = self.need_player(ctx)
+        state = self.state(ctx.guild.id)
+        if not 1 <= number <= len(state.queue):
+            raise ModError(f"Pick a number from 1 to {len(state.queue)}." if state.queue else "The queue is empty.")
+        skipped = state.queue[:number - 1]
+        del state.queue[:number - 1]
+        if state.loop == "queue":
+            state.queue.extend(skipped)  # a looping queue keeps what was skipped
+        state.loop = "off" if state.loop == "track" else state.loop
+        await ctx.reply(f"Skipped to **{state.queue[0].title[:100]}**.", mention_author=False, allowed_mentions=NO_MENTIONS)
+        await self.start_next(player)
+
+    @commands.command(name="back", aliases=["previous", "prev"])
+    @commands.guild_only()
+    async def back(self, ctx):
+        """Goes back to the song that played before this one. Usage: !back"""
+        player = self.need_player(ctx)
+        state = self.state(ctx.guild.id)
+        if not state.history:
+            raise ModError("There's nothing before this song.")
+        previous = state.history.pop()
+        if state.current is not None:
+            state.queue.insert(0, state.current)  # this song goes back to waiting
+            state.current = None
+        state.queue.insert(0, previous)
+        state.loop = "off" if state.loop == "track" else state.loop
+        await ctx.reply(f"Going back to **{previous.title[:100]}**.", mention_author=False, allowed_mentions=NO_MENTIONS)
+        await self.start_next(player)
+
+    @commands.command(name="replay", aliases=["restart"])
+    @commands.guild_only()
+    async def replay(self, ctx):
+        """Starts the current song over. Usage: !replay"""
+        player = self.need_player(ctx)
+        state = self.state(ctx.guild.id)
+        if state.current is None or not state.current.is_seekable:
+            raise ModError("I can't restart this one.")
+        await player.seek(0)
+        await ctx.reply("Started over.", mention_author=False)
+
+    async def jump_by(self, ctx, seconds):
+        player = self.need_player(ctx)
+        state = self.state(ctx.guild.id)
+        if state.current is None or state.current.is_stream or not state.current.is_seekable:
+            raise ModError("I can't seek in this one.")
+        target = min(max(0, int(player.position) + seconds * 1000), max(0, state.current.length - 1000))
+        await player.seek(target)
+        await ctx.reply(f"{'Skipped forward' if seconds > 0 else 'Went back'} to {clock(target)}.", mention_author=False)
+
+    @commands.command(name="forward", aliases=["ff", "fastforward"])
+    @commands.guild_only()
+    async def forward(self, ctx, seconds: int = 10):
+        """Jumps forward in the song (10 seconds by default, up to 10 minutes). Usage: !forward 30"""
+        await self.jump_by(ctx, min(max(1, seconds), 600))
+
+    @commands.command(name="rewind", aliases=["rw"])
+    @commands.guild_only()
+    async def rewind(self, ctx, seconds: int = 10):
+        """Jumps back in the song (10 seconds by default, up to 10 minutes). Usage: !rewind 30"""
+        await self.jump_by(ctx, -min(max(1, seconds), 600))
+
+    @commands.command(name="move", aliases=["qmove"])
+    @commands.guild_only()
+    async def move(self, ctx, source: int, destination: int):
+        """Moves a song to another place in the queue. Usage: !move 5 1"""
+        self.need_player(ctx)
+        state = self.state(ctx.guild.id)
+        size = len(state.queue)
+        if not (1 <= source <= size and 1 <= destination <= size):
+            raise ModError(f"Pick numbers from 1 to {size}." if size else "The queue is empty.")
+        track = state.queue.pop(source - 1)
+        state.queue.insert(destination - 1, track)
+        await ctx.reply(f"Moved **{track.title[:100]}** to #{destination}.", mention_author=False, allowed_mentions=NO_MENTIONS)
+
+    @commands.command(name="songhistory", aliases=["recent", "played"])
+    @commands.guild_only()
+    async def songhistory(self, ctx):
+        """Shows the songs that played recently. Usage: !songhistory"""
+        state = self.state(ctx.guild.id)
+        if not state.history:
+            raise ModError("Nothing has played yet.")
+        lines = [f"{i}. {t.title[:70]}" for i, t in enumerate(reversed(state.history[-10:]), start=1)]
+        await ctx.reply(embed=discord.Embed(title="Recently played", description="\n".join(lines), color=discord.Color.blurple()), mention_author=False, allowed_mentions=NO_MENTIONS)
+
+    @commands.command(name="savesong", aliases=["grab", "save"])
+    @commands.guild_only()
+    async def savesong(self, ctx):
+        """Sends you the song that's playing in a DM so you can find it later. Usage: !savesong"""
+        state = self.state(ctx.guild.id)
+        if state.current is None:
+            raise ModError("Nothing is playing.")
+        try:
+            await ctx.author.send(embed=self.now_embed(state.current, state, title="Saved song"))
+        except discord.HTTPException:
+            raise ModError("I couldn't DM you. Open your DMs for this server and try again.")
+        await ctx.reply("Sent it to your DMs.", mention_author=False)
+
+    @commands.command(name="stay", aliases=["247", "24/7"])
+    @commands.guild_only()
+    @commands.has_guild_permissions(manage_guild=True)
+    async def stay(self, ctx):
+        """Toggles 24/7 mode, where Risk stays in the voice channel instead of leaving when it's quiet. Usage: !stay"""
+        saved = self.store.data["settings"].setdefault(str(ctx.guild.id), {})
+        saved["stay"] = not self.settings_for(ctx.guild.id)["stay"]
+        self.store.save()
+        player = self.player_of(ctx)
+        if saved["stay"]:
+            self.cancel_idle(self.state(ctx.guild.id))
+        elif player is not None and not player.is_playing and not self.state(ctx.guild.id).queue:
+            self.schedule_idle(ctx.guild, player)
+        await ctx.reply("24/7 mode is **on**. I'll stay in the voice channel." if saved["stay"] else "24/7 mode is **off**. I'll leave when it's quiet.", mention_author=False)
 
     @commands.command(name="seek")
     @commands.guild_only()
