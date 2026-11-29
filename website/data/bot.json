@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T08:10:31+00:00",
+  "generatedAt": "2026-11-29T18:33:34+00:00",
   "prefixes": [
     "!",
     "?",
@@ -28,9 +28,9 @@
       "name": "commands",
       "kind": "prefix",
       "category": "Info",
-      "description": "Shows all commands and what they do.",
+      "description": "Sends you a private list of all commands (or one category) in a DM, so the server doesn't see it.",
       "examples": [
-        ""
+        "!cmd | !cmd music | !cmd vip"
       ],
       "permission": null
     },
@@ -4721,12 +4721,32 @@
       "permission": "Manage Messages"
     },
     {
+      "name": "verifylock",
+      "kind": "prefix",
+      "category": "Community",
+      "description": "Hides any channels that were added since the verify lock was set up.",
+      "examples": [
+        ""
+      ],
+      "permission": "Manage Roles"
+    },
+    {
       "name": "verifysetup",
       "kind": "prefix",
       "category": "Community",
       "description": "Posts a Verify button that gives a role to whoever presses it.",
       "examples": [
         "#verify @Member"
+      ],
+      "permission": "Manage Roles"
+    },
+    {
+      "name": "verifyunlock",
+      "kind": "prefix",
+      "category": "Community",
+      "description": "Undoes the verify lock and puts every channel's permissions back the way they were.",
+      "examples": [
+        ""
       ],
       "permission": "Manage Roles"
     },
@@ -6174,6 +6194,16 @@
       "kind": "prefix",
       "category": "Music",
       "description": "Toggles a muffled, behind-a-wall sound that cuts the high notes.",
+      "examples": [
+        ""
+      ],
+      "permission": null
+    },
+    {
+      "name": "musicpanel",
+      "kind": "prefix",
+      "category": "Music Panel",
+      "description": "Shows a music panel: what's playing, how far along it is, time left, the queue and buttons to control it. Updates itself while it's open.",
       "examples": [
         ""
       ],
