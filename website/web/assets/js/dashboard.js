@@ -97,13 +97,13 @@ const welcome = (draft, meta, changed) => {
         join.replaceChildren();
         if (!draft.enabled)
             return;
-        join.append(channelSelect("Welcome channel", meta, draft.channel, (v) => { draft.channel = v; changed(); }, "Choose a channel"), textArea("Welcome message", draft.text, (v) => { draft.text = v; changed(); }, { max: 1500, variables: meta.variables, hint: "Write New_user where the member should be mentioned. Type { to find a variable. Put {embed} at the start and the end to send it as an embed." }));
+        join.append(channelSelect("Welcome channel", meta, draft.channel, (v) => { draft.channel = v; changed(); }, "Choose a channel"), textArea("Welcome message", draft.text, (v) => { draft.text = v; changed(); }, { max: 1500, variables: meta.variables, hint: "Write New_user or {user} where the member should be mentioned. Type { to find a variable. Put {embed} at the start and the end to send it as an embed." }));
     };
     const drawLeave = () => {
         leave.replaceChildren();
         if (!draft.leaveEnabled)
             return;
-        leave.append(channelSelect("Leave channel", meta, draft.leaveChannel, (v) => { draft.leaveChannel = v; changed(); }, "Choose a channel"), textArea("Leave message", draft.leaveText, (v) => { draft.leaveText = v; changed(); }, { max: 1500, variables: meta.variables, hint: "Write New_user where the member's name should go. Type { to find a variable. Put {embed} at the start and the end to send it as an embed." }));
+        leave.append(channelSelect("Leave channel", meta, draft.leaveChannel, (v) => { draft.leaveChannel = v; changed(); }, "Choose a channel"), textArea("Leave message", draft.leaveText, (v) => { draft.leaveText = v; changed(); }, { max: 1500, variables: meta.variables, hint: "Write New_user or {user} where the member's name should go. Type { to find a variable. Put {embed} at the start and the end to send it as an embed." }));
     };
     drawJoin();
     drawLeave();
