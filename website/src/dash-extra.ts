@@ -378,7 +378,12 @@ function signed(gain: number): string {
   return pct > 0 ? `+${pct}` : String(pct);
 }
 
-function slider(label: string, value: number, min: number, max: number, step: number, show: (v: number) => string, onChange: (v: number) => void): HTMLElement {
+interface Slider {
+  el: HTMLElement;
+  set: (value: number) => void;
+}
+
+function slider(label: string, value: number, min: number, max: number, step: number, show: (v: number) => string, onChange: (v: number) => void): Slider {
   const input = h("input", { type: "range", class: "fx-range", min, max, step, "aria-label": label });
   input.value = String(value);
   const out = h("output", { class: "fx-value" }, show(value));
@@ -387,7 +392,13 @@ function slider(label: string, value: number, min: number, max: number, step: nu
     out.textContent = show(v);
     onChange(v);
   });
-  return h("div", { class: "fx-row" }, h("span", { class: "fx-label" }, label), input, out);
+  return {
+    el: h("div", { class: "fx-row" }, h("span", { class: "fx-label" }, label), input, out),
+    set: (v) => {
+      input.value = String(v);
+      out.textContent = show(v);
+    },
+  };
 }
 
 export const music: ExtraRenderer<MusicSettings> = (draft, meta, changed) => {
@@ -446,6 +457,43 @@ export const music: ExtraRenderer<MusicSettings> = (draft, meta, changed) => {
   stage.append(h("div", { class: "eq-plot", "aria-hidden": "true" }, h("span", { class: "eq-zero", style: `bottom:${zero * 100}%` }), curve), bars);
   redraw();
 
+  const bassSlider = slider("Bass boost", draft.bass, 0, 100, 5, (v) => `${v}%`, (v) => { draft.bass = v; changed(); });
+  const speedSlider = slider("Speed", draft.speed, 0.5, 2, 0.05, (v) => `${v.toFixed(2)}x`, (v) => { draft.speed = v; changed(); });
+  const pitchSlider = slider("Pitch", draft.pitch, 0.5, 2, 0.05, (v) => `${v.toFixed(2)}x`, (v) => { draft.pitch = v; changed(); });
+  type Effect = "rotation" | "karaoke" | "tremolo" | "vibrato" | "muffled" | "mono";
+  const effectList: [Effect, string, string][] = [
+    ["rotation", "8D audio", "The sound slowly circles your head. Best in headphones."],
+    ["karaoke", "Karaoke", "Tries to remove the singer's voice."],
+    ["tremolo", "Tremolo", "The volume pulses up and down."],
+    ["vibrato", "Vibrato", "The pitch wobbles."],
+    ["muffled", "Muffled", "Cuts the high notes, like the music is behind a wall."],
+    ["mono", "Mono", "Both ears hear the same thing."],
+  ];
+  const effectRows = effectList.map(([key, label, hint]) => {
+    const el = toggle(label, hint, draft[key], (v) => { draft[key] = v; changed(); });
+    return { key, el, box: el.querySelector("input") as HTMLInputElement };
+  });
+  const modeChips = h("div", { class: "eq-presets", role: "group", "aria-label": "Sound modes" });
+  for (const [name, fx] of Object.entries(draft.modes)) {
+    const chip = h("button", { type: "button", class: "btn btn-quiet btn-small" }, name === "8d" ? "8D" : name.charAt(0).toUpperCase() + name.slice(1));
+    chip.addEventListener("click", () => {
+      draft.eq = [...fx.eq];
+      draft.bass = fx.bass;
+      draft.speed = fx.speed;
+      draft.pitch = fx.pitch;
+      for (const row of effectRows) {
+        draft[row.key] = fx[row.key];
+        row.box.checked = fx[row.key];
+      }
+      bassSlider.set(fx.bass);
+      speedSlider.set(fx.speed);
+      pitchSlider.set(fx.pitch);
+      redraw();
+      changed();
+    });
+    modeChips.appendChild(chip);
+  }
+
   const chips = h("div", { class: "eq-presets", role: "group", "aria-label": "Equalizer presets" });
   for (const [name, levels] of Object.entries(draft.presets)) {
     const chip = h("button", { type: "button", class: "btn btn-quiet btn-small" }, name.charAt(0).toUpperCase() + name.slice(1));
@@ -458,20 +506,21 @@ export const music: ExtraRenderer<MusicSettings> = (draft, meta, changed) => {
   }
 
   return [
+    group("Sound modes", "One click sets the whole sound: the equalizer, bass, speed, pitch and effects below. Pick Normal to clear everything. You can fine-tune after.", modeChips),
     group("Equalizer", "Drag a band up to boost it or down to cut it. Low bands are bass, middle bands are voices, high bands are treble. The bars and curve show the shape you set, not the live song. Anything you save applies right away to music that's already playing.",
       status, chips, stage,
     ),
     group("Bass and effects", "Bass adds extra boost to the lowest bands on top of the equalizer.",
-      slider("Bass boost", draft.bass, 0, 100, 5, (v) => `${v}%`, (v) => { draft.bass = v; changed(); }),
-      slider("Speed", draft.speed, 0.5, 2, 0.05, (v) => `${v.toFixed(2)}x`, (v) => { draft.speed = v; changed(); }),
-      slider("Pitch", draft.pitch, 0.5, 2, 0.05, (v) => `${v.toFixed(2)}x`, (v) => { draft.pitch = v; changed(); }),
-      toggle("8D audio", "The sound slowly circles your head. Best in headphones.", draft.rotation, (v) => { draft.rotation = v; changed(); }),
-      toggle("Karaoke", "Tries to remove the singer's voice.", draft.karaoke, (v) => { draft.karaoke = v; changed(); }),
+      bassSlider.el,
+      speedSlider.el,
+      pitchSlider.el,
+      ...effectRows.map((row) => row.el),
     ),
     group("Player", "Where the player starts each time Risk joins a voice channel. Anyone in the channel can still change these with chat commands while music plays.",
       numberInput("Default volume", draft.volume, (v) => { draft.volume = v; changed(); }, 1, 150, 1, "1 to 150. Above 100 can sound distorted."),
       selectInput("DJ role", roles, draft.dj ?? "", (v) => { draft.dj = v === "" ? null : v; changed(); }, "People with Manage Server can always control the music."),
       toggle("Send a message when a new song starts", "Posts the song in the channel where !play was used.", draft.announce, (v) => { draft.announce = v; changed(); }),
+      toggle("Stay in the voice channel (24/7)", "Risk won't leave when the music stops or the channel empties. Use !stop to make it leave.", draft.stay, (v) => { draft.stay = v; changed(); }),
       toggle("Show the song in the voice channel status", "Sets the line under the voice channel's name to what's playing and clears it when the music stops. Risk needs the Set Voice Channel Status permission.", draft.status, (v) => { draft.status = v; changed(); }),
     ),
   ];

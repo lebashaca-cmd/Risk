@@ -45,10 +45,24 @@ CATEGORY_BY_COG = {
     "FunPlus": "Fun",
     "CommunityPlus": "Community",
     "UtilityPlus": "Utility",
+    "VIPExtra": "VIP", "VIPMore": "VIP", "GamesMore": "Fun", "GifsMore": "Fun", "Music": "Music",
     "AITools": "AI", "DataRequests": "Info", "AIMore": "AI", "FunMore": "Fun", "UtilityMore": "Utility", "CommunityMore": "Community",
 }
-ORDER = ["Info", "Utility", "Moderation", "Fun", "Economy", "Levels", "Community", "Tickets", "Server logs", "Welcome", "AI", "Lookups"]
+ORDER = ["Info", "Utility", "Moderation", "Fun", "Music", "Economy", "Levels", "Community", "Tickets", "Server logs", "Welcome", "AI", "Lookups"]
 HIDDEN_PREFIX_COMMANDS = {"help"}
+EXTRA_SUFFIXES = ("Extra", "More", "Plus", "Tools", "Pro", "Lite")
+
+
+def category_of(cog_name):
+    """A cog's category. A cog that isn't listed (a new FooMore or FooPlus) joins the category of Foo, so extras never get their own heading."""
+    name = cog_name or ""
+    if name in CATEGORY_BY_COG:
+        return CATEGORY_BY_COG[name]
+    for suffix in EXTRA_SUFFIXES:
+        if name.endswith(suffix) and len(name) > len(suffix):
+            base = name[:-len(suffix)]
+            return CATEGORY_BY_COG.get(base, base)
+    return name or "Info"
 
 
 def chunk(lines, limit=1000):
@@ -144,7 +158,7 @@ class CommandsList(commands.Cog):
         for cmd in self.bot.commands:
             if cmd.hidden or cmd.name in HIDDEN_PREFIX_COMMANDS:
                 continue
-            label = CATEGORY_BY_COG.get(cmd.cog_name or "", cmd.cog_name or "Info")
+            label = category_of(cmd.cog_name)
             groups.setdefault(label, []).append(cmd)
         ordered = {}
         for name in sorted(groups, key=lambda n: (ORDER.index(n) if n in ORDER else len(ORDER), n)):

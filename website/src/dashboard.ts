@@ -37,7 +37,7 @@ const SECTION_META: { id: SectionId; label: string; blurb: string; vip?: boolean
   { id: "responders", label: "Auto-replies", blurb: "Have Risk answer messages that match a trigger." },
   { id: "customcmds", label: "Custom commands", blurb: "Your own commands: replies, roles, channels, moderation and more.", vip: true },
   { id: "announcements", label: "Announcements", blurb: "Messages Risk repeats on a timer.", vip: true },
-  { id: "music", label: "Music", blurb: "Defaults for the !play music player: volume, bass and who can control it." },
+  { id: "music", label: "Music", blurb: "The !play music player: sound modes, equalizer, bass and effects, volume and who can control it." },
   { id: "vip", label: "VIP", blurb: "Your plan and the extras VIP unlocks.", vip: true },
 ];
 

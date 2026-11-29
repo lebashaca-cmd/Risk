@@ -21,9 +21,12 @@ from aiohttp import web
 from discord.ext import commands
 
 try:
-    from cogs.commands_list import CATEGORY_BY_COG
+    from cogs.commands_list import CATEGORY_BY_COG, category_of
 except ImportError:  # an older commands_list.py on the host
     CATEGORY_BY_COG = {}
+
+    def category_of(cog_name):
+        return "Other"
 try:
     from cogs.vip import GROUP_COMMANDS, LIMITS, PERKS
 except ImportError:  # vip.py not uploaded yet: everyone is on the free plan
@@ -400,7 +403,7 @@ class Dashboard(commands.Cog):
             for r in sorted(guild.roles, key=lambda r: -r.position) if not r.is_default()
         ]
         cmds = sorted(
-            ({"name": c.name, "category": CATEGORY_BY_COG.get(c.cog_name or "", "Other")} for c in self.bot.commands if c.name != "dashboard"),
+            ({"name": c.name, "category": category_of(c.cog_name)} for c in self.bot.commands if c.name != "dashboard"),
             key=lambda c: (c["category"], c["name"]),
         )
         return {
@@ -805,20 +808,24 @@ class Dashboard(commands.Cog):
 
     # Music: defaults for the !play player
     def read_music(self, guild):
-        from cogs.music import BANDS, PRESETS, clean_eq
+        from cogs.music import BANDS, MODES, PRESETS, TOGGLES, clean_eq
+
+        def modefx(key):
+            mode = MODES[key]
+            return {"eq": list(PRESETS[mode["eq"]]) if "eq" in mode else [0.0] * 15, "bass": mode.get("bass", 0), "speed": mode.get("speed", 1.0), "pitch": mode.get("pitch", 1.0), **{n: bool(mode.get(n)) for n in TOGGLES}}
         cog = self.bot.get_cog("Music")
         saved = cog.settings_for(guild.id)
         return {"volume": saved["volume"], "bass": saved["bass"], "announce": bool(saved["announce"]), "status": bool(saved["status"]), "dj": str(saved["dj"]) if saved["dj"] else None,
                 "eq": clean_eq(saved["eq"]) or [0.0] * 15, "speed": saved["speed"], "pitch": saved["pitch"],
-                "rotation": bool(saved["rotation"]), "karaoke": bool(saved["karaoke"]),
-                "bands": list(BANDS), "presets": PRESETS,
+                **{n: bool(saved[n]) for n in TOGGLES}, "stay": bool(saved["stay"]),
+                "bands": list(BANDS), "presets": PRESETS, "modes": {k: modefx(k) for k in MODES},
                 "ready": cog.problem is None and cog.node is not None, "problem": cog.problem}
 
     def write_music(self, guild, body):
-        from cogs.music import clean_eq
+        from cogs.music import TOGGLES, clean_eq
         cog = self.bot.get_cog("Music")
         current = cog.settings_for(guild.id)
-        keys = ("volume", "bass", "announce", "status", "dj", "eq", "speed", "pitch", "rotation", "karaoke")
+        keys = ("volume", "bass", "announce", "status", "stay", "dj", "eq", "speed", "pitch") + TOGGLES
         merged = {**self.read_music(guild), **{k: v for k, v in body.items() if k in keys}}
         eq = clean_eq(merged["eq"])
         if eq is None:
@@ -826,7 +833,9 @@ class Dashboard(commands.Cog):
         entry = {"volume": as_int(merged["volume"], "Default volume", 1, 150), "bass": as_int(merged["bass"], "Default bass", 0, 100),
                  "announce": as_bool(merged["announce"], "Now-playing messages"), "status": as_bool(merged["status"], "Voice channel status"), "dj": pick_role(guild, merged["dj"], "DJ role"),
                  "eq": eq, "speed": round(as_float(merged["speed"], "Speed", 0.5, 2), 2), "pitch": round(as_float(merged["pitch"], "Pitch", 0.5, 2), 2),
-                 "rotation": as_bool(merged["rotation"], "8D audio"), "karaoke": as_bool(merged["karaoke"], "Karaoke")}
+                 "stay": as_bool(merged["stay"], "24/7 mode")}
+        for name, label in (("rotation", "8D audio"), ("karaoke", "Karaoke"), ("tremolo", "Tremolo"), ("vibrato", "Vibrato"), ("muffled", "Muffled sound"), ("mono", "Mono")):
+            entry[name] = as_bool(merged[name], label)
         if entry == {k: current[k] for k in entry} and str(guild.id) not in cog.store.data["settings"]:
             return
         cog.store.data["settings"][str(guild.id)] = entry
