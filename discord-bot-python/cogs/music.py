@@ -47,6 +47,7 @@ PRESETS = {
     "classical": [0, 0, 0, 0, 0, 0, 0, 0, -0.02, -0.05, -0.08, -0.1, -0.12, -0.15, -0.18],
     "loudness": [0.25, 0.2, 0.14, 0.05, 0, -0.04, -0.04, 0, 0, 0.04, 0.1, 0.16, 0.2, 0.22, 0.2],
 }
+MAX_SEARCH_LENGTH = 20 * 60 * 1000  # a name search prefers songs shorter than this (milliseconds)
 DEFAULTS = {"volume": 60, "bass": 0, "announce": True, "status": True, "dj": None, "eq": FLAT, "speed": 1.0, "pitch": 1.0, "rotation": False, "karaoke": False}
 
 
@@ -467,6 +468,9 @@ class Music(commands.Cog, name="Music"):
             if not player.is_playing and not state.queue:
                 await self.stop_all(ctx.guild, player)
             raise ModError("I found nothing for that. Try different words or a direct link.")
+        if not isinstance(result, pomice.Playlist) and not re.match(r"https?://", query, re.I):
+            # A name search: skip hours-long mixes and livestreams, which are the ones that cut out mid-song. Fall back to the first result if that's all there is.
+            result = sorted(result, key=lambda t: bool(t.is_stream) or t.length > MAX_SEARCH_LENGTH)
         for track in (result.tracks if isinstance(result, pomice.Playlist) else result[:1]):
             track.requester = ctx.author
         if isinstance(result, pomice.Playlist):
