@@ -266,6 +266,8 @@ def open_image(data):
     if not data or not HAVE_PIL:
         return None
     try:
-        return Image.open(io.BytesIO(data))
+        image = Image.open(io.BytesIO(data))
+        image.load()  # decode now, so a broken or cut-off download fails here (and is skipped) instead of while drawing
+        return image
     except Exception:
         return None
