@@ -11,6 +11,7 @@ from discord.ext import commands, tasks
 
 from utils.helpers import NO_MENTIONS, Duration, explain_error, human_duration
 from utils.store import JsonStore
+from utils.ui import Card, deliver
 from utils.variables import catalog, expand
 
 NUMBER_EMOJI = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"]
@@ -76,9 +77,14 @@ class UtilityTools(commands.Cog):
     async def avatar(self, ctx, member: discord.Member = None):
         """Shows someone's avatar in full size. Usage: !avatar @user"""
         member = member or ctx.author
-        embed = discord.Embed(title=f"{member.display_name}'s avatar", color=member.color)
-        embed.set_image(url=member.display_avatar.replace(size=1024).url)
-        await ctx.send(embed=embed)
+        url = member.display_avatar.replace(size=1024).url
+        card = Card(accent=member.color if member.color.value else None)
+        card.head(f"{member.display_name}'s avatar", f"@{member.name}")
+        card.gallery(url)
+        card.links(("Open full size", url))
+        embed = discord.Embed(title=f"{member.display_name}'s avatar")
+        embed.set_image(url=url)
+        await deliver(ctx, card, embed)
 
     @commands.command(name="banner")
     async def banner(self, ctx, member: discord.Member = None):
@@ -88,9 +94,14 @@ class UtilityTools(commands.Cog):
         if user.banner is None:
             await ctx.reply("That user doesn't have a banner.", mention_author=False)
             return
-        embed = discord.Embed(title=f"{member.display_name}'s banner", color=member.color)
-        embed.set_image(url=user.banner.url)
-        await ctx.send(embed=embed)
+        url = user.banner.replace(size=1024).url
+        card = Card(accent=member.color if member.color.value else None)
+        card.head(f"{member.display_name}'s banner", f"@{member.name}")
+        card.gallery(url)
+        card.links(("Open full size", url))
+        embed = discord.Embed(title=f"{member.display_name}'s banner")
+        embed.set_image(url=url)
+        await deliver(ctx, card, embed)
 
     @commands.command(name="servericon", aliases=["guildicon"])
     @commands.guild_only()
@@ -233,15 +244,21 @@ class UtilityTools(commands.Cog):
     @commands.command(name="botinfo", aliases=["about", "stats"])
     async def botinfo(self, ctx):
         """Shows stats about the bot. Usage: !botinfo"""
-        embed = discord.Embed(title=str(self.bot.user), color=discord.Color.light_grey())
-        embed.set_thumbnail(url=self.bot.user.display_avatar.url)
-        embed.add_field(name="Servers", value=f"{len(self.bot.guilds):,}")
-        embed.add_field(name="Members", value=f"{sum(g.member_count or 0 for g in self.bot.guilds):,}")
-        embed.add_field(name="Commands", value=len([c for c in self.bot.commands if not c.hidden]))
-        embed.add_field(name="Latency", value=f"{round(self.bot.latency * 1000)}ms")
-        embed.add_field(name="discord.py", value=discord.__version__)
-        embed.add_field(name="Python", value=platform.python_version())
-        await ctx.send(embed=embed)
+        bot = self.bot
+        card = Card()
+        card.head(str(bot.user), "Moderation, music, levels and more", bot.user.display_avatar.replace(size=256).url)
+        card.sep()
+        card.facts([
+            ("Servers", f"{len(bot.guilds):,}"),
+            ("Members", f"{sum(g.member_count or 0 for g in bot.guilds):,}"),
+            ("Commands", len([c for c in bot.commands if not c.hidden])),
+            ("Latency", f"{round(bot.latency * 1000)}ms"),
+            ("Running on", f"discord.py {discord.__version__}, Python {platform.python_version()}"),
+        ])
+        embed = discord.Embed(title=str(bot.user))
+        embed.add_field(name="Servers", value=f"{len(bot.guilds):,}")
+        embed.add_field(name="Latency", value=f"{round(bot.latency * 1000)}ms")
+        await deliver(ctx, card, embed)
 
     @commands.command(name="invite")
     async def invite(self, ctx):
