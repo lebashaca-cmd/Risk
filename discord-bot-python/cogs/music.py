@@ -214,12 +214,34 @@ class Music(commands.Cog, name="Music"):
             if state.idle_task:
                 state.idle_task.cancel()
 
+    # Two Lavalink servers can be configured: "personal" (the LAVALINK_* settings) and "public" (set with ,scmd lavalink public ...).
+    def profile(self, name):
+        """The connection details for a server profile, or None if it isn't set up."""
+        if name == "public":
+            saved = self.store.data.get("public_node") or {}
+            host = os.getenv("LAVALINK_PUBLIC_HOST", "").strip() or saved.get("host", "")
+            password = os.getenv("LAVALINK_PUBLIC_PASSWORD", "") or saved.get("password", "")
+            port = os.getenv("LAVALINK_PUBLIC_PORT") or saved.get("port") or 443
+            secure = os.getenv("LAVALINK_PUBLIC_SECURE", "").lower() in ("1", "true", "yes") if os.getenv("LAVALINK_PUBLIC_HOST") else bool(saved.get("secure", True))
+        else:
+            host, password = os.getenv("LAVALINK_HOST", "").strip(), os.getenv("LAVALINK_PASSWORD", "")
+            port = os.getenv("LAVALINK_PORT", "2333") or 2333
+            secure = os.getenv("LAVALINK_SECURE", "").lower() in ("1", "true", "yes")
+        if not host or not password:
+            return None
+        return {"host": host, "password": password, "port": int(port), "secure": secure}
+
+    @property
+    def active_profile(self):
+        return self.store.data.get("node_profile", "personal")
+
     async def connect_node(self):
         if not HAVE_POMICE:
             self.problem = "Music needs the `pomice` package. The bot owner can install it with `pip install pomice`."
             return
-        host, password = os.getenv("LAVALINK_HOST", "").strip(), os.getenv("LAVALINK_PASSWORD", "")
-        if not host or not password:
+        name = self.active_profile
+        details = self.profile(name)
+        if details is None:
             self.problem = "Music isn't set up on this bot yet. The owner needs a Lavalink server and the `LAVALINK_HOST` and `LAVALINK_PASSWORD` settings."
             return
         await self.bot.wait_until_ready()
@@ -227,12 +249,12 @@ class Music(commands.Cog, name="Music"):
         while True:
             try:
                 self.node = await pomice.NodePool.create_node(
-                    bot=self.bot, host=host, port=int(os.getenv("LAVALINK_PORT", "2333") or 2333), password=password, identifier="risk-main",
-                    secure=os.getenv("LAVALINK_SECURE", "").lower() in ("1", "true", "yes"),
+                    bot=self.bot, host=details["host"], port=details["port"], password=details["password"], identifier=f"risk-{name}",
+                    secure=details["secure"],
                     spotify_client_id=os.getenv("SPOTIFY_CLIENT_ID") or None, spotify_client_secret=os.getenv("SPOTIFY_CLIENT_SECRET") or None,
                 )
                 self.problem = None
-                print("[music] connected to Lavalink")
+                print(f"[music] connected to the {name} Lavalink")
                 return
             except pomice.NodeCreationError:
                 self.problem = None  # already created by an earlier attempt
@@ -244,6 +266,43 @@ class Music(commands.Cog, name="Music"):
                 print(f"[music] Lavalink connection failed ({type(error).__name__}), retrying in {delay}s")
                 await asyncio.sleep(delay)
                 delay = min(delay * 2, 120)
+
+    async def switch_node(self, name):
+        """Moves the bot to the other Lavalink server. Stops all music first. Returns text for the owner, raises ModError on a problem."""
+        if name not in ("personal", "public"):
+            raise ModError("Pick `personal` or `public`.")
+        details = self.profile(name)
+        if details is None:
+            raise ModError(f"The **{name}** Lavalink isn't set up yet." + (" Use `scmd lavalink public set <host> <port> <password> [secure]`." if name == "public" else " Set `LAVALINK_HOST` and `LAVALINK_PASSWORD`."))
+        if not HAVE_POMICE:
+            raise ModError("The pomice package isn't installed.")
+        stopped = 0
+        for guild in self.bot.guilds:
+            player = guild.voice_client if isinstance(guild.voice_client, pomice.Player) else None
+            if player is not None:
+                await self.stop_all(guild, player)
+                stopped += 1
+        if self.node_task:
+            self.node_task.cancel()
+        for node in list(pomice.NodePool._nodes.values()):
+            try:
+                await node.disconnect()
+            except Exception as error:
+                print(f"[music] couldn't cleanly close a node ({type(error).__name__})")
+                pomice.NodePool._nodes.pop(getattr(node, "_identifier", None), None)
+        self.node = None
+        previous = self.active_profile
+        self.store.data["node_profile"] = name
+        self.store.save()
+        self.problem = None
+        self.node_task = asyncio.create_task(self.connect_node())
+        try:
+            await asyncio.wait_for(asyncio.shield(self.node_task), timeout=20)
+        except asyncio.TimeoutError:
+            pass
+        if self.node is None:
+            return f"Switched to **{name}**, but it hasn't connected yet. It keeps retrying; if it never does, use `scmd lavalink {previous}` to go back."
+        return f"Switched to the **{name}** Lavalink." + (f" Stopped music in {stopped} server{'s' if stopped != 1 else ''}." if stopped else "")
 
     async def cog_command_error(self, ctx, error):
         original = getattr(error, "original", error)
