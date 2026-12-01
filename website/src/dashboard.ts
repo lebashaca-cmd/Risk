@@ -18,6 +18,7 @@ import {
 } from "./dash-ui.js";
 import { announcements, commands, customcmds, music, overview, responders, vipSection } from "./dash-extra.js";
 import type { Ctx, ExtraRenderer } from "./dash-extra.js";
+import { icon, type IconName } from "./icons.js";
 import { profileCard } from "./dash-profile.js";
 import { h, mount } from "./dom.js";
 import { toast } from "./ui.js";
@@ -40,6 +41,11 @@ const SECTION_META: { id: SectionId; label: string; blurb: string; vip?: boolean
   { id: "music", label: "Music", blurb: "The !play music player: sound modes, equalizer, bass and effects, volume and who can control it." },
   { id: "vip", label: "VIP", blurb: "Your plan and the extras VIP unlocks.", vip: true },
 ];
+
+const TAB_ICON: Record<string, IconName> = {
+  overview: "grid", general: "wrench", welcome: "welcome", logs: "logs", levels: "bolt", automod: "shield", community: "star",
+  commands: "terminal", responders: "ai", customcmds: "code", announcements: "clock", music: "music", vip: "crown",
+};
 
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
@@ -345,7 +351,7 @@ function renderEditor(payload: GuildPayload, guildId: string): View {
   };
 
   for (const info of SECTION_META) {
-    const button = h("button", { type: "button", role: "tab", class: "dash-tab", id: `tab-${info.id}`, "data-section": info.id, "aria-controls": "dash-panel" }, info.label, info.vip ? vipBadge() : null);
+    const button = h("button", { type: "button", role: "tab", class: "dash-tab", id: `tab-${info.id}`, "data-section": info.id, "aria-controls": "dash-panel" }, icon(TAB_ICON[info.id] ?? "info"), h("span", { class: "dash-tab-label" }, info.label), info.vip ? vipBadge() : null);
     button.addEventListener("click", () => select(info.id));
     nav.appendChild(button);
   }
