@@ -2,13 +2,48 @@ import { api } from "./api.js";
 import { h } from "./dom.js";
 import { playIntro, revealOnScroll, splitWords } from "./anim.js";
 import { icon, type IconName } from "./icons.js";
-import { applyStatus, setExtraStat } from "./status.js";
-import type { CommandInfo, SiteConfig } from "./types.js";
+import { applyStatus, currentStatus, onStatus, setExtraStat } from "./status.js";
+import type { CommandInfo, ServerInfo, SiteConfig } from "./types.js";
 
 const CATEGORY_ICON: Record<string, IconName> = {
   Info: "info", Utility: "wrench", Moderation: "shield", Fun: "gamepad", Economy: "coin", Community: "welcome",
   Levels: "info", Tickets: "ticket", "Server logs": "logs", Welcome: "welcome", AI: "ai", Lookups: "lookup", Music: "music",
 };
+
+function serverCard(server: ServerInfo): HTMLElement {
+  const initial = (server.name.trim()[0] ?? "?").toUpperCase();
+  const avatar = h("span", { class: "savatar" }, h("span", { class: "sinitial", "aria-hidden": "true" }, initial));
+  if (server.icon) {
+    const img = h("img", { src: server.icon, alt: "", width: "56", height: "56", loading: "lazy", referrerpolicy: "no-referrer" });
+    img.addEventListener("error", () => img.remove());
+    avatar.appendChild(img);
+  }
+  const members = server.members === null ? "" : `${server.members.toLocaleString()} member${server.members === 1 ? "" : "s"}`;
+  return h("div", { class: "fcard server" }, avatar, h("span", { class: "ftext" }, h("strong", {}, server.name), members ? h("span", {}, members) : null));
+}
+
+function placeholderCard(): HTMLElement {
+  return h(
+    "div",
+    { class: "fcard server ghost" },
+    h("span", { class: "savatar" }, h("span", { class: "sinitial", "aria-hidden": "true" }, "+")),
+    h("span", { class: "ftext" }, h("strong", {}, "Your server"), h("span", {}, "Add Risk to see it here")),
+  );
+}
+
+function serverRow(servers: ServerInfo[]): HTMLElement {
+  const cards = (): HTMLElement[] => (servers.length > 0 ? servers.map(serverCard) : Array.from({ length: 4 }, placeholderCard));
+  const per = servers.length > 0 ? servers.length : 4;
+  const copies = Math.max(1, Math.ceil(10 / per));
+  const track = h("div", { class: "track" });
+  for (const hidden of [false, true]) {
+    const group = h("div", { class: "group" });
+    for (let i = 0; i < copies; i += 1) group.append(...cards());
+    if (hidden) group.setAttribute("aria-hidden", "true");
+    track.appendChild(group);
+  }
+  return h("div", { class: "marquee", role: "group", "aria-label": "Servers using Risk" }, track);
+}
 
 /** One small piece of the page that looks like a Discord message, to show what a feature produces. */
 function mock(...children: (Node | string | null)[]): HTMLElement {
@@ -98,6 +133,17 @@ export function renderHome(config: SiteConfig): { node: HTMLElement; cleanup: ()
     ),
   );
 
+  const rows = h("section", { class: "feature-rows", "aria-label": "Servers using Risk", "data-step": true, style: "--s:5" });
+  let shown = "";
+  const fillRows = (servers: ServerInfo[]): void => {
+    const key = JSON.stringify(servers);
+    if (key === shown && rows.firstChild) return;
+    shown = key;
+    rows.replaceChildren(h("p", { class: "strip-label" }, servers.length > 0 ? "Servers running Risk" : "Servers running Risk will show up here"), serverRow(servers));
+  };
+  fillRows(currentStatus()?.servers ?? []);
+  const stopStatus = onStatus((status) => fillRows(status?.servers ?? []));
+
   const features = h(
     "section",
     { class: "container section", "aria-labelledby": "feat-title" },
@@ -172,7 +218,7 @@ export function renderHome(config: SiteConfig): { node: HTMLElement; cleanup: ()
     ),
   );
 
-  const node = h("div", { class: "view intro home2" }, hero, features, cats, stats, steps, faqs, cta);
+  const node = h("div", { class: "view intro home2" }, hero, rows, features, cats, stats, steps, faqs, cta);
 
   const stopReveal = revealOnScroll(node, "[data-reveal]", "in", 0.15);
   applyStatus(node);
@@ -200,5 +246,5 @@ export function renderHome(config: SiteConfig): { node: HTMLElement; cleanup: ()
     })
     .catch(() => cats.remove());
 
-  return { node, cleanup: () => { stopReveal(); stopCats(); } };
+  return { node, cleanup: () => { stopReveal(); stopCats(); stopStatus(); } };
 }
