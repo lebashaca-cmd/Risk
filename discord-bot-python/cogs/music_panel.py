@@ -207,7 +207,8 @@ class MusicPanel(commands.Cog):
                 async with session.get(url) as response:
                     if response.status != 200:
                         return None
-                    return open_image(await response.content.read(4_000_000))
+                    data = await response.read()  # the whole file; content.read(n) can return just the first chunk
+                    return open_image(data) if len(data) <= 8_000_000 else None
         except Exception:
             return None
 
@@ -255,7 +256,10 @@ class MusicPanel(commands.Cog):
         data = await self.snapshot(guild, view)
         if HAVE_PIL:
             try:
-                icon = open_image(await guild.icon.replace(size=128, format="png").read()) if guild.icon else None
+                try:
+                    icon = open_image(await guild.icon.replace(size=128, format="png").read()) if guild.icon else None
+                except discord.HTTPException:
+                    icon = None
                 png = await asyncio.to_thread(render, data, icon)
                 return discord.File(io.BytesIO(png), filename="music.png"), None
             except Exception as error:
