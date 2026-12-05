@@ -20,6 +20,15 @@ _original_edit = discord.Message.edit
 STATE = {"on": os.getenv("RISK_CARDS", "1") != "0"}
 
 
+def _text_card(content):
+    """Plain text replies become a card too. Links stay plain text so Discord can still preview them."""
+    if not isinstance(content, str) or not content.strip() or len(content) > 1800:
+        return None
+    if "http://" in content or "https://" in content:
+        return None
+    return ui.Card().text(content).build()
+
+
 def _convertible(ctx, kwargs):
     if not (STATE["on"] and ui.HAVE_V2):
         return None
@@ -34,6 +43,8 @@ def _convertible(ctx, kwargs):
         return None
     embed = kwargs.get("embed")
     embeds = kwargs.get("embeds")
+    if embed is None and not embeds:
+        return _text_card(kwargs.get("content"))
     if embeds:
         if len(embeds) != 1 or embed is not None:
             return None
@@ -100,7 +111,7 @@ def _normal(kwargs):
 async def edit(self, **kwargs):
     """Editing a card message (one that is a layout) with an embed: turn the embed into a card too, since cards can't hold embeds."""
     if STATE["on"] and ui.HAVE_V2 and self.flags.components_v2 and "view" not in kwargs and (kwargs.get("embed") or kwargs.get("content")):
-        view = ui.embed_to_view(kwargs.get("embed"), kwargs.get("content")) if kwargs.get("embed") else None
+        view = ui.embed_to_view(kwargs.get("embed"), kwargs.get("content")) if kwargs.get("embed") else _text_card(kwargs.get("content"))
         if view is not None:
             kwargs = {k: v for k, v in kwargs.items() if k not in ("embed", "embeds", "content")}
             kwargs["view"] = view

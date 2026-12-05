@@ -9,6 +9,9 @@ from discord.ext import commands
 from dotenv import load_dotenv
 
 from utils.helpers import Silent, explain_error
+from utils import buttons as quiet_buttons
+
+quiet_buttons.install()  # grey buttons everywhere except tickets and red ones
 
 try:
     import pomice

@@ -228,10 +228,19 @@ def pretty_flags(flags):
 async def deliver(ctx, card, fallback, reply=False):
     """Sends a finished Card, or the plain embed if cards aren't available or Discord refuses the card."""
     send = ctx.reply if reply else ctx.send
-    extra = {"mention_author": False} if reply else {}
+    # roles and members written as mentions show up colored but never ping anyone
+    extra = {"allowed_mentions": discord.AllowedMentions.none()}
+    if reply:
+        extra["mention_author"] = False
     if card is not None and HAVE_V2:
         try:
             return await send(view=card.build(), **extra)
         except discord.HTTPException as error:
             print(f"[ui] card refused, sending the embed ({error.status})")
     return await send(embed=fallback, **extra)
+
+
+def role_color(member):
+    """The color of a member's highest colored role, or None when they have none."""
+    color = getattr(member, "color", None)
+    return color if color is not None and color.value else None
