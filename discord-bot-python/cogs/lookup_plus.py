@@ -130,48 +130,92 @@ class LookupPlus(commands.Cog):
         async with ctx.typing():
             await self.lookup(ctx, query)
 
-    async def lookup(self, ctx, query):
-        try:
-            async with aiohttp.ClientSession(headers=AGENT, timeout=TIMEOUT) as session:
-                async with session.get("https://api.jikan.moe/v4/anime", params={"q": query, "limit": 1, "sfw": "true"}) as response:
-                    if response.status == 429:
-                        raise ModError("The anime database is busy. Try again in a few seconds.")
-                    if response.status != 200:
-                        raise ModError("The anime database isn't answering right now. Try again later.")
-                    data = await response.json()
-        except aiohttp.ClientError:
-            raise ModError("I couldn't reach the anime database. Try again later.")
-        items = data.get("data") or []
+    async def jikan(self, session, query):
+        async with session.get("https://api.jikan.moe/v4/anime", params={"q": query, "limit": 1, "sfw": "true"}) as response:
+            if response.status != 200:
+                raise aiohttp.ClientError(f"jikan {response.status}")
+            items = (await response.json()).get("data") or []
         if not items:
-            raise ModError(f"I couldn't find an anime called **{clip(query, 60)}**.")
+            return None
         a = items[0]
         title = a.get("title_english") or a.get("title")
-        sub = " · ".join(x for x in (a.get("title") if a.get("title") != title else None, a.get("type"), a.get("year") and str(a["year"])) if x)
-        synopsis = (a.get("synopsis") or "No synopsis yet.").replace("[Written by MAL Rewrite]", "").strip()
-        image = ((a.get("images") or {}).get("jpg") or {}).get("large_image_url")
+        return {
+            "title": title, "alt": a.get("title") if a.get("title") != title else None, "kind": a.get("type"), "year": a.get("year"),
+            "synopsis": (a.get("synopsis") or "").replace("[Written by MAL Rewrite]", "").strip(),
+            "image": ((a.get("images") or {}).get("jpg") or {}).get("large_image_url"),
+            "score": a.get("score"), "votes": a.get("scored_by"), "rank": a.get("rank"), "popularity": a.get("popularity"),
+            "episodes": a.get("episodes"), "status": a.get("status"), "aired": (a.get("aired") or {}).get("string"),
+            "studios": ", ".join(x["name"] for x in a.get("studios", [])), "source": a.get("source"), "rating": a.get("rating"),
+            "genres": ", ".join(g["name"] for g in a.get("genres", []) + a.get("themes", [])),
+            "url": a.get("url"), "trailer": (a.get("trailer") or {}).get("url"), "credit": "MyAnimeList",
+        }
+
+    async def anilist(self, session, query):
+        graphql = """query ($q: String) { Media(search: $q, type: ANIME, isAdult: false, sort: SEARCH_MATCH) {
+            title { romaji english } format seasonYear description(asHtml: false) coverImage { large } averageScore popularity episodes status source
+            startDate { year month day } endDate { year month day } genres studios(isMain: true) { nodes { name } } siteUrl trailer { id site } } }"""
+        async with session.post("https://graphql.anilist.co", json={"query": graphql, "variables": {"q": query}}) as response:
+            if response.status == 404:
+                return None
+            if response.status != 200:
+                raise aiohttp.ClientError(f"anilist {response.status}")
+            media = ((await response.json()).get("data") or {}).get("Media")
+        if not media:
+            return None
+        names = media.get("title") or {}
+        title = names.get("english") or names.get("romaji")
+
+        def day(d):
+            return f"{d['year']}-{d['month'] or 1:02d}-{d['day'] or 1:02d}" if d and d.get("year") else None
+        start, end = day(media.get("startDate")), day(media.get("endDate"))
+        trailer = media.get("trailer") or {}
+        return {
+            "title": title, "alt": names.get("romaji") if names.get("romaji") != title else None, "kind": media.get("format"), "year": media.get("seasonYear"),
+            "synopsis": re.sub(r"<[^>]+>", "", (media.get("description") or "").replace("<br>", "\n")).strip(),
+            "image": (media.get("coverImage") or {}).get("large"),
+            "score": (media["averageScore"] / 10) if media.get("averageScore") else None, "votes": None, "rank": None, "popularity": media.get("popularity"),
+            "episodes": media.get("episodes"), "status": (media.get("status") or "").replace("_", " ").title() or None,
+            "aired": f"{start} to {end}" if start and end else start, "studios": ", ".join(n["name"] for n in (media.get("studios") or {}).get("nodes", [])),
+            "source": (media.get("source") or "").replace("_", " ").title() or None, "rating": None, "genres": ", ".join(media.get("genres") or []),
+            "url": media.get("siteUrl"), "trailer": f"https://www.youtube.com/watch?v={trailer['id']}" if trailer.get("site") == "youtube" and trailer.get("id") else None,
+            "credit": "AniList",
+        }
+
+    async def lookup(self, ctx, query):
+        found, reached = None, False
+        async with aiohttp.ClientSession(headers=AGENT, timeout=aiohttp.ClientTimeout(total=10)) as session:
+            for source in (self.jikan, self.anilist):  # if one is blocked or slow on this host, try the other
+                try:
+                    found = await source(session, query)
+                    reached = True
+                except (aiohttp.ClientError, TimeoutError):
+                    continue
+                if found:
+                    break
+        if not reached:
+            raise ModError("I couldn't reach any anime database from here. Try again later.")
+        if not found:
+            raise ModError(f"I couldn't find an anime called **{clip(query, 60)}**.")
+        a = found
+        sub = " · ".join(x for x in (a["alt"], a["kind"], a["year"] and str(a["year"])) if x)
         card = Card(accent=role_color(ctx.guild.me) if ctx.guild else None)
-        card.head(title, sub or None, image)
+        card.head(a["title"], sub or None, a["image"])
         card.sep()
-        score = a.get("score")
+        score = a["score"]
         card.facts([
-            ("Score", f"{score}/10" + (f" ({a['scored_by']:,} votes)" if a.get("scored_by") else "") if score else None),
-            ("Rank", f"#{a['rank']:,}" if a.get("rank") else None),
-            ("Popularity", f"#{a['popularity']:,}" if a.get("popularity") else None),
-            ("Episodes", a.get("episodes") or "Unknown"),
-            ("Status", a.get("status")),
-            ("Aired", (a.get("aired") or {}).get("string")),
-            ("Studio", ", ".join(s["name"] for s in a.get("studios", []))),
-            ("Source", a.get("source")),
-            ("Rating", a.get("rating")),
-            ("Genres", ", ".join(g["name"] for g in a.get("genres", []) + a.get("themes", []))),
+            ("Score", (f"{score:g}/10" + (f" ({a['votes']:,} votes)" if a["votes"] else "")) if score else None),
+            ("Rank", f"#{a['rank']:,}" if a["rank"] else None),
+            ("Popularity", f"#{a['popularity']:,}" if a["popularity"] else None),
+            ("Episodes", a["episodes"] or "Unknown"),
+            ("Status", a["status"]), ("Aired", a["aired"]), ("Studio", a["studios"]), ("Source", a["source"]), ("Rating", a["rating"]), ("Genres", a["genres"]),
         ])
         card.sep()
-        card.text(clip(synopsis, 900))
-        card.foot("From MyAnimeList")
-        card.links(("MyAnimeList", a.get("url")), ("Trailer", (a.get("trailer") or {}).get("url")))
-        fallback = discord.Embed(title=title, url=a.get("url"), description=clip(synopsis, 800))
-        if image:
-            fallback.set_thumbnail(url=image)
+        card.text(clip(a["synopsis"] or "No synopsis yet.", 900))
+        card.foot(f"From {a['credit']}")
+        card.links((a["credit"], a["url"]), ("Trailer", a["trailer"]))
+        fallback = discord.Embed(title=a["title"], url=a["url"], description=clip(a["synopsis"] or "No synopsis yet.", 800))
+        if a["image"]:
+            fallback.set_thumbnail(url=a["image"])
         await deliver(ctx, card, fallback, reply=True)
 
     async def identify(self, ctx, image_url):
@@ -183,8 +227,8 @@ class LookupPlus(commands.Cog):
                     if response.status != 200:
                         raise ModError("The screenshot finder couldn't read that image.")
                     data = await response.json()
-        except aiohttp.ClientError:
-            raise ModError("I couldn't reach the screenshot finder. Try again later.")
+        except (aiohttp.ClientError, TimeoutError):
+            raise ModError("I couldn't reach the screenshot finder from here. Try again later.")
         results = data.get("result") or []
         if not results:
             raise ModError("I couldn't match that image to any anime.")
