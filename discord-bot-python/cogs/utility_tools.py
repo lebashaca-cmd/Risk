@@ -11,10 +11,11 @@ from discord.ext import commands, tasks
 
 from utils.helpers import NO_MENTIONS, Duration, explain_error, human_duration
 from utils.store import JsonStore
-from utils.ui import Card, deliver
+from utils.ui import Card, deliver, role_color as ui_role_color, when
 from utils.variables import catalog, expand
 
 NUMBER_EMOJI = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"]
+WEBSITE_URL = "https://risk-site.xyz"
 HEX = re.compile(r"^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$")
 
 OPS = {
@@ -54,6 +55,7 @@ class UtilityTools(commands.Cog):
         self.afk = JsonStore("afk")
         self.deleted = {}
         self.edited = {}
+        self.started = time.time()
 
     async def cog_load(self):
         self.reminder_loop.start()
@@ -245,31 +247,74 @@ class UtilityTools(commands.Cog):
     async def botinfo(self, ctx):
         """Shows stats about the bot. Usage: !botinfo"""
         bot = self.bot
-        card = Card()
-        card.head(str(bot.user), "Moderation, music, levels and more", bot.user.display_avatar.replace(size=256).url)
+        user = bot.user
+        try:
+            full = await bot.fetch_user(user.id)
+        except discord.HTTPException:
+            full = user
+        started = getattr(bot, "launch_time", None) or self.started
+        uptime = human_duration(int(time.time() - started)) if started else None
+        servers = len(bot.guilds)
+        members = sum(g.member_count or 0 for g in bot.guilds)
+        memory = None
+        try:
+            import resource
+            memory = f"{resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024:,.0f} MB"
+        except Exception:
+            pass
+        shown = [c for c in bot.commands if not c.hidden]
+        accent = ui_role_color(ctx.guild.me) if ctx.guild else None
+        card = Card(accent=accent)
+        card.head(str(user), "Moderation, music, levels, tickets and more", user.display_avatar.replace(size=256).url)
+        if full.banner:
+            card.gallery(full.banner.replace(size=1024).url)
         card.sep()
         card.facts([
-            ("Servers", f"{len(bot.guilds):,}"),
-            ("Members", f"{sum(g.member_count or 0 for g in bot.guilds):,}"),
-            ("Commands", len([c for c in bot.commands if not c.hidden])),
+            ("Servers", f"{servers:,}"),
+            ("Members", f"{members:,}"),
+            ("Commands", f"{len(shown):,} in {len(bot.cogs)} modules"),
+            ("Uptime", uptime),
             ("Latency", f"{round(bot.latency * 1000)}ms"),
-            ("Running on", f"discord.py {discord.__version__}, Python {platform.python_version()}"),
+            ("Memory", memory),
+            ("Created", when(user.created_at)),
+            ("ID", f"`{user.id}`"),
         ])
-        embed = discord.Embed(title=str(bot.user))
-        embed.add_field(name="Servers", value=f"{len(bot.guilds):,}")
+        card.sep()
+        card.facts([
+            ("Prefixes", "  ".join(f"`{p}`" for p in ("!", "?", ","))),
+            ("Running on", f"discord.py {discord.__version__}, Python {platform.python_version()}"),
+            ("System", f"{platform.system()} {platform.machine()}".strip()),
+        ])
+        card.links(("Add to your server", self.invite_url()), ("Website", WEBSITE_URL))
+        embed = discord.Embed(title=str(user), color=accent or discord.Color.default())
+        embed.add_field(name="Servers", value=f"{servers:,}")
         embed.add_field(name="Latency", value=f"{round(bot.latency * 1000)}ms")
         await deliver(ctx, card, embed)
 
-    @commands.command(name="invite")
-    async def invite(self, ctx):
-        """Gives the link to add the bot to a server. Usage: !invite"""
+    def invite_url(self):
         perms = discord.Permissions(
             view_channel=True, send_messages=True, embed_links=True, attach_files=True, read_message_history=True,
             add_reactions=True, manage_messages=True, manage_channels=True, manage_roles=True, manage_nicknames=True,
             kick_members=True, ban_members=True, moderate_members=True, move_members=True, view_audit_log=True,
         )
-        url = discord.utils.oauth_url(self.bot.user.id, permissions=perms, scopes=("bot", "applications.commands"))
-        await ctx.reply(f"Add me to your server: <{url}>", mention_author=False)
+        return discord.utils.oauth_url(self.bot.user.id, permissions=perms, scopes=("bot", "applications.commands"))
+
+    @commands.command(name="invite", aliases=["botinvite", "addbot"])
+    async def invite(self, ctx):
+        """Shows the bot's banner with buttons to add it and to open the website. Usage: !invite"""
+        user = self.bot.user
+        try:
+            full = await self.bot.fetch_user(user.id)
+        except discord.HTTPException:
+            full = user
+        url = self.invite_url()
+        card = Card(accent=ui_role_color(ctx.guild.me) if ctx.guild else None)
+        if full.banner:
+            card.gallery(full.banner.replace(size=1024).url)
+        card.head(f"Add {user.name} to your server", "Moderation, music, levels, tickets and more", user.display_avatar.replace(size=256).url)
+        card.links(("Add to server", url), ("Website", WEBSITE_URL))
+        embed = discord.Embed(title=f"Add {user.name} to your server", description=f"[Add to server]({url})  ·  [Website]({WEBSITE_URL})")
+        await deliver(ctx, card, embed, reply=True)
 
     @commands.command(name="poll")
     @commands.guild_only()
