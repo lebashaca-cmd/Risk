@@ -64,13 +64,16 @@ class SpecialCmd(commands.Cog):
             mark = "  (in use)" if music.active_profile == name else ""
             where = f"{details['host']}:{details['port']}" + (" (secure)" if details["secure"] else "") if details else "not set up"
             lines.append(f"**{name.title()}**{mark}: {where}")
-        state = "connected" if music.node is not None else "not connected"
+        version = music.node_version
+        state = "not connected" if music.node is None else f"connected, Lavalink v{version}" if version else "connected"
         card = Card()
         card.head("Lavalink", f"Currently {state}")
         card.sep()
         card.text("\n".join(lines))
+        if version and not version.startswith("4"):
+            card.text("This server is older than Lavalink 4. Music still works, but upgrade it (see lavalink/README.md) for YouTube fixes and plugins.")
         card.foot(f"Switch with {ctx.clean_prefix}scmd lavalink personal or public")
-        await deliver(ctx, card, discord.Embed(title="Lavalink", description="\n".join(lines)), reply=True)
+        await deliver(ctx, card, discord.Embed(title="Lavalink", description=f"{state}\n" + "\n".join(lines)), reply=True)
 
     @lavalink.command(name="set")
     @commands.check(owner_only)

@@ -1,0 +1,91 @@
+# Lavalink 4 configuration for Risk. Copy this next to Lavalink.jar (as application.yml) on the machine that runs Lavalink.
+# Needs Java 17 or newer. Download Lavalink.jar (4.x) from https://github.com/lavalink-devs/Lavalink/releases
+# Plugin versions below are examples: check each plugin's Releases page for the newest one before you start.
+server:
+  port: 2333
+  address: 0.0.0.0
+
+plugins:
+  youtube:
+    enabled: true
+    allowSearch: true
+    allowDirectVideoIds: true
+    allowDirectPlaylistIds: true
+    # Clients tried in order. If YouTube blocks one, the next is used.
+    clients: ["MUSIC", "ANDROID_VR", "WEB", "WEBEMBEDDED"]
+    # Some videos need a logged-in account or a poToken; see the youtube-source README if you get "sign in" errors.
+    # oauth:
+    #   enabled: true
+  lavasrc:
+    providers:   # the order is the order tried when a track has to be found on YouTube
+      - "ytsearch:\"%ISRC%\""
+      - "ytsearch:%QUERY%"
+    sources:
+      spotify: true
+      applemusic: false
+      deezer: false
+      yandexmusic: false
+    spotify:
+      clientId: "YOUR_SPOTIFY_CLIENT_ID"
+      clientSecret: "YOUR_SPOTIFY_CLIENT_SECRET"
+      countryCode: "US"
+  # LavaDSPX gives Risk's echo and reverb effects:
+  lavadspx:
+    enabled: true
+
+lavalink:
+  plugins:
+    - dependency: "dev.lavalink.youtube:youtube-plugin:1.13.3"
+      snapshot: false
+    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.4.2"
+      repository: "https://maven.lavalink.dev/releases"
+      snapshot: false
+    # LavaDSPX is not on Maven. Download its .jar from https://github.com/esmBot/lava-dspx-plugin/releases and put it in the plugins/ folder.
+  server:
+    password: "CHANGE_THIS_PASSWORD"   # must match LAVALINK_PASSWORD in Risk's settings
+    sources:
+      youtube: false    # the built-in YouTube source is replaced by the youtube plugin above
+      bandcamp: true
+      soundcloud: true
+      twitch: true
+      vimeo: true
+      http: true
+      local: false
+    filters:
+      volume: true
+      equalizer: true
+      karaoke: true
+      timescale: true
+      tremolo: true
+      vibrato: true
+      distortion: true
+      rotation: true
+      channelMix: true
+      lowPass: true
+    bufferDurationMs: 400
+    frameBufferDurationMs: 5000
+    opusEncodingQuality: 10
+    resamplingQuality: LOW
+    trackStuckThresholdMs: 10000
+    useSeekGhosting: true
+    youtubePlaylistLoadLimit: 6
+    playerUpdateInterval: 5
+    youtubeSearchEnabled: true
+    soundcloudSearchEnabled: true
+    gc-warnings: true
+
+metrics:
+  prometheus:
+    enabled: false
+    endpoint: /metrics
+
+logging:
+  file:
+    path: ./logs/
+  level:
+    root: INFO
+    lavalink: INFO
+  logback:
+    rollingpolicy:
+      max-file-size: 1GB
+      max-history: 30
