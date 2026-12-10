@@ -27,6 +27,29 @@ except ImportError:  # the bot still starts without it
     pomice = None
     HAVE_POMICE = False
 
+
+def _ignore_unknown_events():
+    """Lavalink v4 plugins (SponsorBlock etc.) send events pomice has no class for,
+    like SegmentsLoaded. Pomice crashes on them, so skip any event it can't handle."""
+    if pomice is None:
+        return
+    from pomice import events as pomice_events
+    from pomice.player import Player
+    if getattr(Player._dispatch_event, "_risk_safe", False):
+        return
+    original = Player._dispatch_event
+
+    async def safe(self, data):
+        if not hasattr(pomice_events, str(data.get("type", ""))):
+            return
+        return await original(self, data)
+
+    safe._risk_safe = True
+    Player._dispatch_event = safe
+
+
+_ignore_unknown_events()
+
 MAX_QUEUE = 100
 MAX_PLAYLIST = 50
 IDLE_LEAVE = 180  # seconds with nothing playing before Risk leaves
