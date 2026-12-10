@@ -232,6 +232,13 @@ class Music(commands.Cog, name="Music"):
         return {"host": host, "password": password, "port": int(port), "secure": secure}
 
     @property
+    def node_version(self):
+        """The connected Lavalink's version like "4.0.8", or None if unknown. Risk is built for Lavalink 4."""
+        v = getattr(self.node, "_version", None)
+        major = getattr(v, "major", 0)
+        return f"{major}.{v.minor}.{v.fix}" if major else None
+
+    @property
     def active_profile(self):
         return self.store.data.get("node_profile", "personal")
 
@@ -254,7 +261,10 @@ class Music(commands.Cog, name="Music"):
                     spotify_client_id=os.getenv("SPOTIFY_CLIENT_ID") or None, spotify_client_secret=os.getenv("SPOTIFY_CLIENT_SECRET") or None,
                 )
                 self.problem = None
-                print(f"[music] connected to the {name} Lavalink")
+                version = self.node_version
+                print(f"[music] connected to the {name} Lavalink" + (f" (v{version})" if version else ""))
+                if version and not version.startswith("4"):
+                    print("[music] WARNING: this Lavalink is older than v4. Risk works best on Lavalink 4: see lavalink/README.md")
                 return
             except pomice.NodeCreationError:
                 self.problem = None  # already created by an earlier attempt
