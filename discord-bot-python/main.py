@@ -90,11 +90,26 @@ async def shoppex_handler(request):
     return await keys.handle_webhook(request)
 
 
+async def shoppex_ping(request):
+    return web.json_response({"ok": True, "service": "Risk VIP keys"})
+
+
+async def shoppex_deliver_handler(request):
+    keys = bot.get_cog('VIPKeys')
+    if keys is None:
+        return web.json_response({"error": "VIP keys aren't loaded yet."}, status=503)
+    return await keys.handle_deliver(request)
+
+
 async def start_status_server():
     app = web.Application(client_max_size=8 * 1024 * 1024)
     app.router.add_route('*', '/dash/{tail:.*}', dashboard_handler)
     app.router.add_route('*', '/owner/{tail:.*}', owner_handler)
     app.router.add_post('/shoppex/webhook', shoppex_handler)
+    app.router.add_post('/shoppex/deliver', shoppex_deliver_handler)
+    # A plain GET/HEAD answers "ok" so Shoppex's URL check (and a browser) can see the address is alive.
+    app.router.add_get('/shoppex/deliver', shoppex_ping)
+    app.router.add_get('/shoppex/webhook', shoppex_ping)
     app.router.add_get('/', status_handler)
     app.router.add_get('/status', status_handler)
     runner = web.AppRunner(app)

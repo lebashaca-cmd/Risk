@@ -276,8 +276,8 @@ class VIPKeys(commands.Cog, name="VIPKeys"):
                 "Keep this key private, anyone with it can use it.")
 
     # Shoppex webhook (routed from main.py)
-    def verify(self, request, raw):
-        secret = os.getenv("SHOPPEX_WEBHOOK_SECRET", "").encode()
+    def verify(self, request, raw, env="SHOPPEX_WEBHOOK_SECRET"):
+        secret = os.getenv(env, "").encode()
         if len(secret) < 8:
             return False, 503
         h = request.headers
@@ -285,7 +285,7 @@ class VIPKeys(commands.Cog, name="VIPKeys"):
         parts = dict(p.split("=", 1) for p in v2.split(",") if "=" in p)
         stamp = h.get("X-Shoppex-Timestamp", "")
         if parts.get("h") and parts.get("t") == stamp:
-            message = f"{h.get('X-Shoppex-Delivery', '')}.{stamp}.".encode() + raw
+            message = f"{h.get('X-Shoppex-Delivery') or h.get('X-Shoppex-Delivery-Id') or ''}.{stamp}.".encode() + raw
             if hmac.compare_digest(hmac.new(secret, message, hashlib.sha256).hexdigest(), parts["h"]):
                 return True, 200
         legacy = h.get("X-Shoppex-Signature", "")
@@ -333,6 +333,83 @@ class VIPKeys(commands.Cog, name="VIPKeys"):
             return web.json_response({"error": "failed"}, status=500)
         return web.json_response({"ok": True})
 
+    @staticmethod
+    def pick_plan(plans, body):
+        """Which plan a Dynamic order is for: SHOPPEX_PLANS by variant or product id, else by name in the title."""
+        pick = lambda *names: next((str(body[n]) for n in names if body.get(n)), "")
+        found = plans.get(pick("variant_id", "variantId")) or plans.get(pick("product_id", "productId"))
+        if found:
+            return found
+        title = f"{pick('variant_title', 'variantTitle')} {pick('product_title', 'productTitle')}".lower()
+        for tier in ("lifetime", "supreme", "white", "basic"):
+            if tier in title:
+                return tier, DEFAULT_DAYS[tier]
+        return None
+
+    async def find_buyer(self, fields):
+        """The buyer's Discord ID from a custom field: an ID, or a username the bot can see."""
+        found = find_discord_id(fields)
+        if found:
+            return found
+        for k, v in (fields.items() if isinstance(fields, dict) else []):
+            if "discord" in str(k).lower() and isinstance(v, str):
+                name = v.strip().lstrip("@").lower()
+                user = discord.utils.find(lambda u: u.name.lower() == name, self.bot.users)
+                if user:
+                    return user.id
+        return None
+
+    async def handle_deliver(self, request):
+        """Shoppex Dynamic delivery: makes the key when an order is paid and returns it for the order page."""
+        from aiohttp import web
+        raw = await request.read()
+        if len(raw) > 1_000_000:
+            return web.json_response({"error": "too large"}, status=413)
+        env = "SHOPPEX_DYNAMIC_SECRET" if len(os.getenv("SHOPPEX_DYNAMIC_SECRET", "")) >= 8 else "SHOPPEX_WEBHOOK_SECRET"
+        ok, status = self.verify(request, raw, env)
+        if not ok:
+            print(f"[vip keys] delivery refused ({status}): bad signature or {env} not set")
+            return web.json_response({"error": "unauthorized" if status == 401 else "not configured"}, status=status)
+        try:
+            ts = int(request.headers.get("X-Shoppex-Timestamp", "0"))
+            body = json.loads(raw)
+        except ValueError:
+            return web.json_response({"error": "bad request"}, status=400)
+        if abs(time.time() - ts) > 300:
+            return web.json_response({"error": "stale"}, status=400)
+        plan = self.pick_plan(parse_plans(os.getenv("SHOPPEX_PLANS", "")), body)
+        if plan is None:
+            await self.notify_owner(f"A Shoppex order (`{body.get('invoice_id') or body.get('invoiceId')}`) asked for a key but I can't tell the plan. Variant `{body.get('variant_id')}`, product `{body.get('product_id')}`. Add it to SHOPPEX_PLANS, then retry the order in Shoppex.")
+            return web.json_response({"status": "pending"})
+        delivery = str(request.headers.get("X-Shoppex-Idempotency-Key") or body.get("delivery_id") or body.get("deliveryId") or "")
+        order = str(body.get("invoice_id") or body.get("invoiceId") or delivery)
+        # A retry of the same delivery gets fresh keys; the unused ones from the first try are cancelled.
+        for info in self.store.data["keys"].values():
+            if delivery and info.get("delivery") == delivery and not info.get("used"):
+                info["revoked"] = True
+        count = max(1, min(int(body.get("quantity") or 1), 20))
+        email = body.get("customer_email") or body.get("customerEmail")
+        keys = self.create(plan[0], plan[1], f"order {order}", count)
+        for key in keys:
+            info = self.lookup(key)
+            info["sold"] = {"order": order, "email": mask_email(email), "at": int(time.time())}
+            info["delivery"] = delivery
+        self.store.save()
+        text = "\n".join(keys) + f"\n\nIn the server you want to upgrade, run: !redeem {keys[0]}\n(You need the Manage Server permission. Keep your key private.)"
+        fields = body.get("custom_fields") or body.get("customFields") or {}
+        buyer = await self.find_buyer(fields)
+        sent = False
+        if buyer:
+            try:
+                user = await self.bot.fetch_user(buyer)
+                for key in keys:
+                    await user.send(self.delivery_text(key, {"tier": plan[0], "days": plan[1]}))
+                sent = True
+            except discord.HTTPException:
+                pass
+        await self.notify_owner(f"**Shoppex order** `{order}` paid by {mask_email(email)}: {count} **{PLAN_NAMES[plan[0]]}** key(s) delivered on the order page" + (" and sent to the buyer on Discord." if sent else ". No Discord DM (no usable Discord field)."))
+        return web.json_response({"data": {"service_text": text, "dynamic_response": keys[0], "deliveryType": "DYNAMIC", "count": count}})
+
     async def process_order(self, order, data):
         plans = parse_plans(os.getenv("SHOPPEX_PLANS", ""))
         email = data.get("customer_email")
@@ -341,6 +418,8 @@ class VIPKeys(commands.Cog, name="VIPKeys"):
         auto = []        # keys the bot made itself: the buyer has no other copy
         problems = []
         for line in data.get("line_items") or [data]:
+            if str(line.get("product_type", "")).upper() == "DYNAMIC":
+                continue  # handled by /shoppex/deliver, which made the key when Shoppex asked for it
             shown = [str((k or {}).get("key", "")) for k in (line.get("license_keys") or []) if (k or {}).get("key")]
             if shown:  # stock keys Shoppex already delivered
                 for key in shown:
