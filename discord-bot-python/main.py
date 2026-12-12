@@ -83,10 +83,18 @@ async def owner_handler(request):
     return await control.handle(request)
 
 
+async def shoppex_handler(request):
+    keys = bot.get_cog('VIPKeys')
+    if keys is None:
+        return web.json_response({"error": "VIP keys aren't loaded yet."}, status=503)
+    return await keys.handle_webhook(request)
+
+
 async def start_status_server():
     app = web.Application(client_max_size=8 * 1024 * 1024)
     app.router.add_route('*', '/dash/{tail:.*}', dashboard_handler)
     app.router.add_route('*', '/owner/{tail:.*}', owner_handler)
+    app.router.add_post('/shoppex/webhook', shoppex_handler)
     app.router.add_get('/', status_handler)
     app.router.add_get('/status', status_handler)
     runner = web.AppRunner(app)
