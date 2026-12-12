@@ -41,10 +41,18 @@ const PLANS: PlanInfo[] = [
   },
 ];
 
-function plan(info: PlanInfo, data: VipPlan | undefined): HTMLElement {
-  const action = data?.url
-    ? h("a", { class: info.featured ? "btn btn-primary" : "btn btn-quiet", href: data.url, rel: "noopener noreferrer", target: "_blank" }, `Get ${info.name.toLowerCase()}`)
-    : h("button", { class: "btn btn-quiet", type: "button", disabled: true }, "Not on sale yet");
+function plan(info: PlanInfo, data: VipPlan | undefined, shoppex: SiteConfig["shoppex"]): HTMLElement {
+  const buttonClass = info.featured ? "btn btn-primary" : "btn btn-quiet";
+  let action: HTMLElement;
+  if (data?.url) {
+    action = h("a", { class: buttonClass, href: data.url, rel: "noopener noreferrer", target: "_blank" }, `Get ${info.name.toLowerCase()}`);
+  } else if (shoppex?.product) {
+    // Shoppex's embed script (loaded in index.html) opens the checkout window when this button is clicked.
+    action = h("button", { class: buttonClass, type: "button", "data-shoppex-shop-id": shoppex.shop, "data-shoppex-product-id": shoppex.product, "data-shoppex-theme": "auto" }, `Get ${info.name.toLowerCase()}`);
+    if (data?.variant) action.setAttribute("data-shoppex-variant-id", data.variant);
+  } else {
+    action = h("button", { class: "btn btn-quiet", type: "button", disabled: true }, "Not on sale yet");
+  }
   return h(
     "article",
     { class: `vip-plan${info.featured ? " vip-featured" : ""}`, "data-plan": info.key },
@@ -123,7 +131,7 @@ export function renderVip(config: SiteConfig): HTMLElement {
     { class: "view container page vip" },
     h("h1", {}, "Risk VIP"),
     h("p", { class: "lede" }, "Extra tools for one server. Pay monthly, or once for good."),
-    slider(PLANS.map((info) => plan(info, vip?.[info.key])), PLANS.findIndex((info) => info.featured)),
+    slider(PLANS.map((info) => plan(info, vip?.[info.key], config.shoppex)), PLANS.findIndex((info) => info.featured)),
     h("h2", { class: "vip-sub" }, "After you pay"),
     h(
       "ol",
