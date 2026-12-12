@@ -128,9 +128,15 @@ export function renderVip(config: SiteConfig): HTMLElement {
     h(
       "ol",
       { class: "vip-steps" },
-      h("li", {}, "Copy your server's ID: turn on Developer Mode in Discord, then right-click the server and choose Copy Server ID."),
-      h("li", {}, support ? h("span", {}, "Send the ID and your receipt in the ", h("a", { href: support, rel: "noopener noreferrer", target: "_blank" }, "support server"), ".") : "Send the ID and your receipt to the bot owner."),
-      h("li", {}, "VIP is switched on for that server, and the VIP tab in the dashboard unlocks."),
+      h("li", {}, "After you pay you get a key that looks like RISK-XXXX-XXXX-XXXX-XXXX. It arrives in your Discord DMs or on the order page."),
+      h("li", {}, "In the server you want to upgrade, run !redeem followed by your key. You need the Manage Server permission."),
+      h("li", {}, "VIP turns on right away for that server, and the VIP tab in the dashboard unlocks."),
+    ),
+    h(
+      "p",
+      { class: "dash-fine" },
+      "No key after paying? ",
+      support ? h("span", {}, "Ask in the ", h("a", { href: support, rel: "noopener noreferrer", target: "_blank" }, "support server"), " with your receipt.") : "Contact the bot owner with your receipt.",
     ),
     h("p", { class: "dash-fine" }, "VIP belongs to one server. Payments are handled by the payment provider, and Risk never sees your card details."),
   );
