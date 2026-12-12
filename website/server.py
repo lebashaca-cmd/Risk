@@ -98,6 +98,10 @@ class Settings:
             "white": (env("VIP_WHITE_URL"), env("VIP_WHITE_PRICE", "$9.99")[:20]),
             "supreme": (env("VIP_SUPREME_URL"), env("VIP_SUPREME_PRICE", "$19.99")[:20]),
         }
+        # Shoppex checkout window (the embedded buy button). The product id is public: it is in every buy button's HTML.
+        self.shoppex_shop = env("SHOPPEX_SHOP", "risk-bot")[:80]
+        self.shoppex_product = env("SHOPPEX_PRODUCT", "01a26943-3180-7e55-a2e0-2a721fd70b71")[:80]
+        self.shoppex_variants = {plan: env(f"VIP_{plan.upper()}_VARIANT")[:80] for plan in self.vip_plans}
         self.trust_proxy = env("TRUST_PROXY") in ("1", "true", "yes")
         host = env("DASHBOARD_HOST").lower()
         self.dashboard_host = host.removeprefix("https://").removeprefix("http://").strip("/")
@@ -112,7 +116,7 @@ class Settings:
         """Checkout links come from the owner's payment provider. Only https links are ever sent to the page."""
         def link(url):
             return url if url.startswith("https://") else None
-        return {name: {"price": price, "url": link(url)} for name, (url, price) in self.vip_plans.items()}
+        return {name: {"price": price, "url": link(url), "variant": self.shoppex_variants.get(name) or None} for name, (url, price) in self.vip_plans.items()}
 
     def invite(self):
         if self.invite_url.startswith("https://"):
@@ -362,9 +366,9 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
     "Content-Security-Policy": (
         "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; "
-        "script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; "
-        "img-src 'self' data: https://cdn.discordapp.com; connect-src 'self' https://challenges.cloudflare.com; "
-        "style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com"
+        "script-src 'self' https://challenges.cloudflare.com https://*.shoppex.io; frame-src https://challenges.cloudflare.com https://*.shoppex.io; "
+        "img-src 'self' data: https://cdn.discordapp.com https://*.shoppex.io; connect-src 'self' https://challenges.cloudflare.com https://*.shoppex.io; "
+        "style-src 'self' https://fonts.googleapis.com https://*.shoppex.io; font-src https://fonts.gstatic.com https://*.shoppex.io"
     ),
 }
 
@@ -430,8 +434,8 @@ async def api_config(request):
     vip = settings.vip()
     for plan, saved in (await request.app["dashboard"].vip_prices(request)).items():
         if plan in vip:
-            vip[plan] = {"price": saved["price"] or vip[plan]["price"], "url": saved["url"] or vip[plan]["url"]}
-    return json_ok({"name": settings.name, "inviteUrl": settings.invite(), "supportUrl": settings.support_url or None, "dashboardUrl": dashboard_url, "staffUrl": staff_url, "docsUrl": docs_url, "dashboardHost": on_dashboard_host(request), "siteUrl": site_url, "vip": vip}, 15)
+            vip[plan] = {"price": saved["price"] or vip[plan]["price"], "url": saved["url"] or vip[plan]["url"], "variant": vip[plan].get("variant")}
+    return json_ok({"name": settings.name, "inviteUrl": settings.invite(), "supportUrl": settings.support_url or None, "dashboardUrl": dashboard_url, "staffUrl": staff_url, "docsUrl": docs_url, "dashboardHost": on_dashboard_host(request), "siteUrl": site_url, "vip": vip, "shoppex": {"shop": settings.shoppex_shop, "product": settings.shoppex_product} if settings.shoppex_product else None}, 15)
 
 
 async def api_status(request):

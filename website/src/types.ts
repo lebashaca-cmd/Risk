@@ -8,11 +8,13 @@ export interface SiteConfig {
   staffUrl?: string;
   docsUrl?: string;
   vip?: Record<"basic" | "lifetime" | "white" | "supreme", VipPlan>;
+  shoppex?: { shop: string; product: string } | null;
 }
 
 export interface VipPlan {
   price: string;
   url: string | null;
+  variant?: string | null;
 }
 
 export interface ServerInfo {
