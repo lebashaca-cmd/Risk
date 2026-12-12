@@ -16,6 +16,8 @@ from utils.variables import expand
 
 import os
 
+VIP_PAGE = "https://risk-site.xyz/vip"
+
 # (free, vip) for every number the dashboard and commands limit. Only schedules differ: the rest are
 # high safety ceilings so one server can't fill the bot's storage.
 LIMITS = {
@@ -185,11 +187,8 @@ class VIP(commands.Cog):
             embed.description = f"**{ctx.guild.name}** is on the free plan."
         embed.add_field(name="VIP includes", value="\n".join(f"• {p}" for p in PERKS), inline=False)
         embed.add_field(name="All the commands", value="Run `!vipcommands` to see what every plan unlocks.", inline=False)
-        url = os.getenv("VIP_URL", "").strip()
-        if not info["vip"] and url.startswith("https://"):
-            embed.add_field(name="Get VIP", value=url, inline=False)
-        elif not info["vip"]:
-            embed.add_field(name="Get VIP", value="Ask the bot owner to enable it for this server.", inline=False)
+        if not info["vip"]:
+            embed.add_field(name="Get VIP", value=f"Pick a plan and get your key at **{VIP_PAGE}**\nThen run `!redeem <key>` in this server.", inline=False)
         await ctx.reply(embed=embed, mention_author=False)
 
     @commands.command(name="vipgrant")
