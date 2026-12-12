@@ -363,12 +363,12 @@ SECURITY_HEADERS = {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Resource-Policy": "same-site",
-    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(self \"https://checkout.shoppex.io\"), usb=(), interest-cohort=()",
     "Content-Security-Policy": (
         "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; "
         "script-src 'self' https://challenges.cloudflare.com https://*.shoppex.io; frame-src https://challenges.cloudflare.com https://*.shoppex.io; "
         "img-src 'self' data: https://cdn.discordapp.com https://*.shoppex.io; connect-src 'self' https://challenges.cloudflare.com https://*.shoppex.io; "
-        "style-src 'self' https://fonts.googleapis.com https://*.shoppex.io; font-src https://fonts.gstatic.com https://*.shoppex.io"
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.shoppex.io; font-src https://fonts.gstatic.com https://*.shoppex.io"
     ),
 }
 
