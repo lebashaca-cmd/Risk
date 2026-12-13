@@ -290,7 +290,9 @@ class Music(commands.Cog, name="Music"):
                     print("[music] WARNING: this Lavalink is older than v4. Risk works best on Lavalink 4: see lavalink/README.md")
                 return
             except pomice.NodeCreationError:
-                self.problem = None  # already created by an earlier attempt
+                # The connection already exists: from an earlier attempt, or from before this cog was reloaded. Use it.
+                self.node = pomice.NodePool._nodes.get(f"risk-{name}") or next(iter(pomice.NodePool._nodes.values()), None)
+                self.problem = None if self.node else "I can't reach the music server right now. Try again in a minute."
                 return
             except asyncio.CancelledError:
                 raise

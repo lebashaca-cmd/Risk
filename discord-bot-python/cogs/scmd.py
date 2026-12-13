@@ -1,4 +1,5 @@
 """Secret owner commands: `scmd` (special commands). Hidden from the command list and silent for everyone but the owner."""
+import os
 import time
 
 import discord
@@ -13,6 +14,9 @@ async def owner_only(ctx):
     if ctx.author.id in env_ids("OWNER_IDS") or await ctx.bot.is_owner(ctx.author):
         return True
     raise Silent()  # strangers get no reply at all, so the command isn't discoverable
+
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class SpecialCmd(commands.Cog):
@@ -145,16 +149,42 @@ class SpecialCmd(commands.Cog):
 
     @scmd.command(name="reload")
     @commands.check(owner_only)
-    async def reload(self, ctx, cog: str):
-        """Owner only: reloads a cog file."""
-        name = cog.lower().removeprefix("cogs.")
+    async def reload(self, ctx, cog: str = ""):
+        """Owner only: reloads a cog file, or every cog with `all`."""
+        if not cog:
+            raise ModError("Say which cog, like `scmd reload music`, or `scmd reload all`.")
+        wanted = cog.lower().removeprefix("cogs.")
+        loaded = {ext.split(".", 1)[1].lower(): ext for ext in self.bot.extensions if ext.startswith("cogs.")}
+        if wanted == "all":
+            targets = sorted(loaded.values())
+        elif wanted in loaded:
+            targets = [loaded[wanted]]
+        else:
+            raise ModError("That cog isn't loaded. Loaded: " + ", ".join(sorted(loaded)) [:300])
+        done, failed = [], []
+        for ext in targets:
+            try:
+                await self.bot.reload_extension(ext)
+                done.append(ext.split(".", 1)[1])
+            except Exception as error:
+                failed.append(f"`{ext.split('.', 1)[1]}`: {type(error).__name__}: {str(error)[:150]}")
+        lines = []
+        if done:
+            lines.append("Reloaded " + ", ".join(f"`{n}`" for n in done) + ".")
+        if failed:
+            lines.append("**Didn't reload:**\n" + "\n".join(failed) + "\nThe old version of a cog that failed is gone until it loads again, so fix the file and reload it.")
+        # Files imported by cogs (utils/) and main.py aren't reloaded by this: say so if they changed since the bot started.
         try:
-            await self.bot.reload_extension(f"cogs.{name}")
-        except commands.ExtensionNotLoaded:
-            raise ModError("That cog isn't loaded.")
-        except Exception as error:
-            raise ModError(f"It didn't reload: {type(error).__name__}: {str(error)[:200]}")
-        await ctx.reply(f"Reloaded `{name}`.", mention_author=False)
+            started = os.stat("/proc/self").st_ctime  # when this process began (Linux)
+        except OSError:
+            started = self.started
+        stale = [f for f in ("main.py", *[os.path.join("utils", n) for n in sorted(os.listdir(os.path.join(BASE, "utils"))) if n.endswith(".py")])
+                 if os.path.exists(os.path.join(BASE, f)) and os.path.getmtime(os.path.join(BASE, f)) > started + 5]
+        if stale:
+            lines.append("These changed after the bot started, and need a full restart to take effect: " + ", ".join(f"`{f}`" for f in stale) + ".")
+        if failed and not done:
+            raise ModError("\n".join(lines))
+        await ctx.reply("\n".join(lines), mention_author=False)
 
 
 async def setup(bot):
