@@ -41,12 +41,12 @@ def next_occurrence(month, day, today):
     return None
 
 
-class VerifyButton(discord.ui.DynamicItem[discord.ui.Button], template=r"community:verify:(?P<role>\d+)"):
+class VerifyButton(discord.ui.DynamicItem[discord.ui.Button], template=r"risk-verify:(?P<role>\d+)"):
     """The Verify button. The role is inside the button's id, so it keeps working after restarts,
     re-uploads and a lost data file. It never expires."""
 
     def __init__(self, role_id):
-        super().__init__(discord.ui.Button(label="Verify", style=discord.ButtonStyle.success, emoji="✅", custom_id=f"community:verify:{role_id}"))
+        super().__init__(discord.ui.Button(label="Verify", style=discord.ButtonStyle.success, emoji="✅", custom_id=f"risk-verify:{role_id}"))
         self.role_id = int(role_id)
 
     @classmethod
@@ -54,11 +54,22 @@ class VerifyButton(discord.ui.DynamicItem[discord.ui.Button], template=r"communi
         return cls(match["role"])
 
     async def callback(self, interaction):
+        print(f"[verify] button pressed by {interaction.user.id} in guild {interaction.guild_id} for role {self.role_id}")
         cog = interaction.client.get_cog("CommunityExtra")
-        if cog is None:
-            await interaction.response.send_message("Verification is unavailable right now. Try again in a minute.", ephemeral=True)
-            return
-        await cog.handle_verify(interaction, self.role_id)
+        try:
+            if cog is None:
+                await interaction.response.send_message("Verification is unavailable right now. Try again in a minute.", ephemeral=True)
+                return
+            await cog.handle_verify(interaction, self.role_id)
+        except Exception as error:  # always answer, so a press never looks dead
+            print(f"[verify] failed ({type(error).__name__}: {error})")
+            try:
+                if interaction.response.is_done():
+                    await interaction.followup.send("Something went wrong while verifying. Tell staff.", ephemeral=True)
+                else:
+                    await interaction.response.send_message("Something went wrong while verifying. Tell staff.", ephemeral=True)
+            except discord.HTTPException:
+                pass
 
 
 def verify_view(role_id):
@@ -75,6 +86,7 @@ class VerifyView(discord.ui.View):
 
     @discord.ui.button(label="Verify", style=discord.ButtonStyle.success, emoji="✅", custom_id="community:verify")
     async def verify(self, interaction: discord.Interaction, button: discord.ui.Button):
+        print(f"[verify] old-style button pressed by {interaction.user.id}")
         cog = interaction.client.get_cog("CommunityExtra")
         if cog is None:
             await interaction.response.send_message("Verification is unavailable right now.", ephemeral=True)
@@ -391,6 +403,7 @@ class CommunityExtra(commands.Cog):
             except asyncio.TimeoutError:
                 await prompt.reply("No answer, so I'll only post the button.", mention_author=False)
         embed = discord.Embed(title="✅ Verify", description=f"Press the button to get {role.mention} and see the rest of the server.", color=discord.Color.green())
+        embed.set_footer(text="Risk verification")
         message = await channel.send(embed=embed, view=verify_view(role.id), allowed_mentions=NO_MENTIONS)
         self.cfg(ctx.guild.id)["verify"][str(message.id)] = role.id
         self.store.save()
