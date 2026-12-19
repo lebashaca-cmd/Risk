@@ -103,7 +103,7 @@ class CategorySelect(discord.ui.Select):
 
 class CommandsView(discord.ui.View):
     def __init__(self, cog, author_id, prefix, categories):
-        super().__init__(timeout=180)
+        super().__init__(timeout=None)
         self.author_id, self.prefix = author_id, prefix
         self.message = None
         self.interaction = None  # set when this panel is a private (only-you-can-see-it) reply
@@ -151,7 +151,7 @@ class OpenPrivateView(discord.ui.View):
     """One button under the !cmd message. Pressing it opens the command browser privately, then the button message goes away."""
 
     def __init__(self, cog, author_id, prefix, category):
-        super().__init__(timeout=60)
+        super().__init__(timeout=None)
         self.cog, self.author_id, self.prefix, self.category = cog, author_id, prefix, category
         self.message = None
 

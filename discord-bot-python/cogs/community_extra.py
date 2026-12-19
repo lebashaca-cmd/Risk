@@ -41,7 +41,35 @@ def next_occurrence(month, day, today):
     return None
 
 
+class VerifyButton(discord.ui.DynamicItem[discord.ui.Button], template=r"community:verify:(?P<role>\d+)"):
+    """The Verify button. The role is inside the button's id, so it keeps working after restarts,
+    re-uploads and a lost data file. It never expires."""
+
+    def __init__(self, role_id):
+        super().__init__(discord.ui.Button(label="Verify", style=discord.ButtonStyle.success, emoji="✅", custom_id=f"community:verify:{role_id}"))
+        self.role_id = int(role_id)
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match):
+        return cls(match["role"])
+
+    async def callback(self, interaction):
+        cog = interaction.client.get_cog("CommunityExtra")
+        if cog is None:
+            await interaction.response.send_message("Verification is unavailable right now. Try again in a minute.", ephemeral=True)
+            return
+        await cog.handle_verify(interaction, self.role_id)
+
+
+def verify_view(role_id):
+    view = discord.ui.View(timeout=None)
+    view.add_item(VerifyButton(role_id))
+    return view
+
+
 class VerifyView(discord.ui.View):
+    """Verify buttons posted before the role was stored in the button. They still work through the saved data."""
+
     def __init__(self):
         super().__init__(timeout=None)
 
@@ -64,6 +92,7 @@ class CommunityExtra(commands.Cog):
 
     async def cog_load(self):
         self.bot.add_view(VerifyView())
+        self.bot.add_dynamic_items(VerifyButton)
         self.birthday_loop.start()
 
     def cog_unload(self):
@@ -362,7 +391,7 @@ class CommunityExtra(commands.Cog):
             except asyncio.TimeoutError:
                 await prompt.reply("No answer, so I'll only post the button.", mention_author=False)
         embed = discord.Embed(title="✅ Verify", description=f"Press the button to get {role.mention} and see the rest of the server.", color=discord.Color.green())
-        message = await channel.send(embed=embed, view=VerifyView(), allowed_mentions=NO_MENTIONS)
+        message = await channel.send(embed=embed, view=verify_view(role.id), allowed_mentions=NO_MENTIONS)
         self.cfg(ctx.guild.id)["verify"][str(message.id)] = role.id
         self.store.save()
         if not lock:
@@ -503,11 +532,12 @@ class CommunityExtra(commands.Cog):
         except discord.HTTPException:
             pass
 
-    async def handle_verify(self, interaction):
-        role_id = self.cfg(interaction.guild_id)["verify"].get(str(interaction.message.id)) if interaction.guild_id else None
-        role = interaction.guild.get_role(role_id) if role_id else None
+    async def handle_verify(self, interaction, role_id=None):
+        if role_id is None and interaction.guild_id:  # an older button: the role is in the saved data
+            role_id = self.cfg(interaction.guild_id)["verify"].get(str(interaction.message.id))
+        role = interaction.guild.get_role(role_id) if role_id and interaction.guild else None
         if role is None:
-            await interaction.response.send_message("This button isn't active any more. Tell staff.", ephemeral=True)
+            await interaction.response.send_message("The role for this button was deleted. Tell staff to run `!verifysetup` again.", ephemeral=True)
             return
         member = interaction.user
         if role in member.roles:

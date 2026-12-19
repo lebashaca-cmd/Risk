@@ -23,7 +23,7 @@ if HAVE_PIL:
     from utils.musiccard import render
 
 REFRESH_SECONDS = 15
-PANEL_LIFETIME = 15 * 60  # the panel stops updating and its buttons turn off after this long
+PANEL_LIFETIME = None  # no time limit: the panel stays live until the music stops or the message is deleted
 
 
 def sound_labels(state):
@@ -88,7 +88,7 @@ class PanelView(discord.ui.View):
         try:
             while not self.is_finished():
                 await asyncio.sleep(REFRESH_SECONDS)
-                if self.is_finished() or time.monotonic() - self.started > PANEL_LIFETIME:
+                if self.is_finished() or PANEL_LIFETIME is not None and time.monotonic() - self.started > PANEL_LIFETIME:
                     break
                 guild = self.message.guild if self.message else None
                 if guild is None or self.cog.music().state(guild.id).current is None and guild.voice_client is None:
