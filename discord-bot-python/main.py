@@ -56,6 +56,23 @@ def public_servers():
     ]
 
 
+def bot_profile():
+    """Risk's public Discord profile, for the website's navbar, footer and cards."""
+    me = bot.user
+    if me is None:
+        return None
+    return {
+        "id": str(me.id),
+        "name": me.display_name,
+        "username": me.name,
+        "avatar": me.display_avatar.replace(size=256, format="png").url,
+        "banner": me.banner.replace(size=1024).url if me.banner else None,
+        "created": me.created_at.isoformat(),
+        "commands": len({c.qualified_name for c in bot.walk_commands() if not c.hidden}),
+        "prefixes": ["!", "?", ","],
+    }
+
+
 async def status_handler(request):
     latency = bot.latency
     online = bot.is_ready() and not math.isnan(latency) and not math.isinf(latency)
@@ -65,6 +82,8 @@ async def status_handler(request):
         "latency_ms": round(latency * 1000) if online else None,
         "guilds": len(bot.guilds) if online else 0,
         "servers": public_servers() if online else [],
+        "users": sum(g.member_count or 0 for g in bot.guilds) if online else 0,
+        "profile": bot_profile(),
     }
     return web.json_response(data, headers={"Access-Control-Allow-Origin": "*"})
 

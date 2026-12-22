@@ -119,7 +119,7 @@ export function ProfileCard({ initial, guildId }: { initial: BotProfile; guildId
             </div>
             <div className="flex flex-col gap-1.5"><span className="text-sm font-medium text-white/85">Avatar</span>{fileBtn("avatar")}<p className="text-xs text-white/40">PNG, JPG or GIF under 2 MB.</p></div>
             <div className="flex flex-col gap-1.5"><span className="text-sm font-medium text-white/85">Banner</span>{fileBtn("banner")}<p className="text-xs text-white/40">PNG, JPG or GIF under 3 MB.</p></div>
-            {note && <p role="status" className="text-xs text-[#c7a9c7]">{note}</p>}
+            {note && <p role="status" className="text-xs text-[#b9a0ff]">{note}</p>}
             <div className="flex flex-wrap items-center justify-end gap-2">
               <p role={msg.error ? "alert" : "status"} className={`mr-auto text-sm ${msg.error ? "text-red-300" : "text-white/50"}`}>{msg.text || (dirty ? "You have unsaved profile changes." : "")}</p>
               <button type="button" className={btnCls} disabled={!dirty || busy} onClick={reset}>Reset</button>

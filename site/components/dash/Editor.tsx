@@ -121,7 +121,7 @@ export function Editor({ payload, guildId }: { payload: GuildPayload; guildId: s
                 <Icon className="h-4 w-4 shrink-0" aria-hidden />
                 <span className="whitespace-nowrap">{s.label}</span>
                 {s.vip && <VipBadge />}
-                {dirtyIds.has(s.id) && <span aria-label="Unsaved changes" className="ml-auto h-2 w-2 rounded-full bg-[#c7a9c7]" />}
+                {dirtyIds.has(s.id) && <span aria-label="Unsaved changes" className="ml-auto h-2 w-2 rounded-full bg-[#b9a0ff]" />}
               </button>
             );
           })}

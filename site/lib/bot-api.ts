@@ -1,8 +1,8 @@
 import http from "node:http";
 import https from "node:https";
 
-const DEFAULT_BOT_API_URL = "https://uison65lds.apps.bot-hosting.cloud";
-const DEFAULT_BOT_API_BACKUP_URL = "https://uison65lds.apps.bot-hosting.cloud";
+const DEFAULT_BOT_API_URL = "https://6cmlijotbk.apps.bot-hosting.cloud";
+const DEFAULT_BOT_API_BACKUP_URL = "https://6cmlijotbk.apps.bot-hosting.cloud";
 const configuredUrl = process.env.BOT_API_URL?.trim() || DEFAULT_BOT_API_URL;
 const configuredBackupUrl = process.env.BOT_API_BACKUP_URL?.trim() || DEFAULT_BOT_API_BACKUP_URL;
 const REQUEST_TIMEOUT_MS = 10_000;

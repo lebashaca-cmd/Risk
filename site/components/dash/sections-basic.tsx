@@ -54,7 +54,7 @@ export function General({ d, set, meta }: SectionProps<"general">) {
               <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-4">
                 {names.map((name) => (
                   <label key={name} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-sm text-white/70 hover:bg-white/5">
-                    <input type="checkbox" className="accent-[#c7a9c7]" checked={!off.has(name)} onChange={(e) => setMany([name], e.target.checked)} />
+                    <input type="checkbox" className="accent-[#b9a0ff]" checked={!off.has(name)} onChange={(e) => setMany([name], e.target.checked)} />
                     <span className="truncate">{name}</span>
                   </label>
                 ))}
@@ -106,7 +106,7 @@ export function Logs({ d, set, meta }: SectionProps<"logs">) {
             return (
               <div key={c.id} className="grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
                 <label className="flex cursor-pointer items-center gap-2 text-sm text-white/80">
-                  <input type="checkbox" className="accent-[#c7a9c7]" aria-label={`Log ${c.label}`} checked={on} onChange={(e) => set({ ...d, disabled: e.target.checked ? d.disabled.filter((x) => x !== c.id) : [...d.disabled, c.id] })} />
+                  <input type="checkbox" className="accent-[#b9a0ff]" aria-label={`Log ${c.label}`} checked={on} onChange={(e) => set({ ...d, disabled: e.target.checked ? d.disabled.filter((x) => x !== c.id) : [...d.disabled, c.id] })} />
                   {c.label}
                 </label>
                 <select

@@ -1,5 +1,6 @@
 "use client";
 
+import { useBotProfile } from "@/lib/use-bot-profile";
 import Link from "next/link";
 import { SiDiscord } from "react-icons/si";
 import { IoTerminal, IoRadioOutline } from "react-icons/io5";
@@ -40,14 +41,15 @@ const socialLinks = [
 ];
 
 export default function Footer() {
+  const profile = useBotProfile();
   return (
-    <footer className="relative m-4 h-fit overflow-hidden rounded-3xl border border-white/[0.06] bg-[#0F0F11]/10 sm:m-8">
+    <footer className="relative m-4 h-fit overflow-hidden rounded-3xl border border-white/[0.06] bg-[#14121b]/10 sm:m-8">
       <div className="relative z-40 mx-auto max-w-7xl p-8 sm:p-14">
         <div className="grid grid-cols-1 gap-12 pb-12 md:grid-cols-2 md:gap-8 lg:grid-cols-4 lg:gap-16">
           <div className="flex flex-col space-y-4 md:col-span-2 lg:col-span-2">
             <div className="flex items-center space-x-2">
-              <span className="text-3xl font-extrabold text-[#c7a9c7]">&hearts;</span>
-              <span className="text-3xl font-bold text-white">Risk</span>
+              <img src={profile.avatar} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover ring-1 ring-white/10" />
+              <span className="text-3xl font-bold text-white">{profile.name}</span>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-white/40">
               Music, moderation, tickets, levels and welcome messages in one Discord bot.
@@ -62,12 +64,12 @@ export default function Footer() {
                   <li key={link.label} className="relative">
                     <Link
                       href={link.href}
-                      className="text-white/40 transition-colors hover:text-[#c7a9c7]"
+                      className="text-white/40 transition-colors hover:text-[#b9a0ff]"
                     >
                       {link.label}
                     </Link>
                     {link.pulse && (
-                      <span className="absolute right-[-10px] top-0 h-2 w-2 rounded-full bg-[#c7a9c7] animate-pulse" />
+                      <span className="absolute right-[-10px] top-0 h-2 w-2 rounded-full bg-[#b9a0ff] animate-pulse" />
                     )}
                   </li>
                 ))}
@@ -85,7 +87,7 @@ export default function Footer() {
                 key={label}
                 href={href}
                 aria-label={label}
-                className="transition-colors hover:text-[#c7a9c7]"
+                className="transition-colors hover:text-[#b9a0ff]"
               >
                 {icon}
               </Link>
@@ -97,18 +99,6 @@ export default function Footer() {
           </p>
         </div>
 
-        <p className="mt-6 text-xs text-white/25">
-          Platform commands are powered by the{" "}
-          <a
-            href="https://api.nerve.wtf/docs#description/introduction"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#c7a9c7] hover:underline"
-          >
-            Nerve API
-          </a>
-          .
-        </p>
       </div>
 
       <div className="-mb-36 -mt-52 hidden h-[30rem] lg:flex">

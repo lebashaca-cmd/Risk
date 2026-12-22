@@ -6,7 +6,8 @@ import { MdShield, MdGavel } from "react-icons/md";
 import { IoPeople, IoMusicalNotes, IoColorPalette, IoImage, IoTerminal } from "react-icons/io5";
 import { HiWrenchScrewdriver } from "react-icons/hi2";
 import { PiMaskHappyFill } from "react-icons/pi";
-import { HiOutlineBan } from "react-icons/hi";
+import { HiOutlineTicket } from "react-icons/hi2";
+import { MdDashboard, MdWorkspacePremium } from "react-icons/md";
 import { RiShieldFlashFill } from "react-icons/ri";
 import { IconType } from "react-icons";
 
@@ -26,59 +27,59 @@ const HOLD_MS = 1500;
 
 const cards: { title: string; desc: string; Icon: IconType }[] = [
   {
-    title: "Antiraid",
-    desc: "Stop raids before they even start spam links and more get stopped in seconds blocked not cleaned up",
+    title: "Raid mode",
+    desc: "Kick, ban or time out every new joiner for a set time with ,raidmode.",
     Icon: MdShield,
   },
   {
-    title: "Music Player",
-    desc: "Play any song you would like to with our custom bass and music player",
+    title: "Music",
+    desc: "Queue, EQ, bass boost and a live panel with an Auto DJ that keeps songs coming.",
     Icon: IoMusicalNotes,
   },
   {
     title: "Welcome",
-    desc: "Invite members when they join the server welcome every member incoming to your discord server",
+    desc: "Greet members with your own message, role and channel.",
     Icon: IoPeople,
   },
   {
-    title: "Customize",
-    desc: "Customizes the bot to your personal likings pfp bio embed colors and more are all changeable to your liking",
-    Icon: HiWrenchScrewdriver,
+    title: "Dashboard",
+    desc: "Change settings from the website. No commands needed.",
+    Icon: MdDashboard,
   },
   {
-    title: "Anti Nuke",
-    desc: "Keeps your server safe from mass bans and the destructive stuff people try in real time",
+    title: "Anti-nuke",
+    desc: "Stops mass bans, kicks and deletions, then strips the person doing it.",
     Icon: RiShieldFlashFill,
   },
   {
     title: "Moderation",
-    desc: "Warn mute kick ban and more whenever you need it",
+    desc: "Warn, timeout, kick and ban, with a log of everything that happened.",
     Icon: MdGavel,
   },
   {
-    title: "Anti Invite",
-    desc: "Stops invite links from getting dropped in chat before they spread",
-    Icon: HiOutlineBan,
+    title: "Tickets",
+    desc: "Private support channels with transcripts and one-click close.",
+    Icon: HiOutlineTicket,
   },
   {
-    title: "Community",
-    desc: "Leveling and the usual community stuff to keep people around",
+    title: "Levels and community",
+    desc: "XP, giveaways, verification and sticky messages that keep people around.",
     Icon: IoPeople,
   },
   {
-    title: "Social",
-    desc: "Fun commands and profile stuff for when chat needs it",
+    title: "Fun and economy",
+    desc: "Games, gifs and a coin economy for when chat needs it.",
     Icon: PiMaskHappyFill,
   },
   {
-    title: "Avatar & Banner",
-    desc: "Update the bot avatar and banner whenever you want a new look",
+    title: "Lookups",
+    desc: "Find an anime, search the web or see what someone is playing.",
     Icon: IoImage,
   },
   {
-    title: "Embed Colors",
-    desc: "Change embed colors to whatever you want and reset it if you dont like it",
-    Icon: IoColorPalette,
+    title: "VIP",
+    desc: "Extra tools for your server, unlocked with a key.",
+    Icon: MdWorkspacePremium,
   },
 ];
 
@@ -208,7 +209,7 @@ export function MoreFeatures() {
             className="relative inline-block text-[2rem] sm:text-[2.4rem] font-semibold mb-3"
             style={{
               fontFamily: "'Designer', sans-serif",
-              background: "linear-gradient(90deg, #f9a8d4 0%, #ffffff 48%, #f472b6 100%)",
+              background: "linear-gradient(90deg, #b9a0ff 0%, #ffffff 48%, #9d7bff 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
@@ -224,7 +225,7 @@ export function MoreFeatures() {
             >
               <defs>
                 <linearGradient id="featuresSquiggle" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#f472b6" />
+                  <stop offset="0%" stopColor="#9d7bff" />
                   <stop offset="100%" stopColor="#ffffff" />
                 </linearGradient>
               </defs>
@@ -282,7 +283,7 @@ export function MoreFeatures() {
             className="text-sm"
             style={{
               fontFamily: "'Tactic Round', 'Plus Jakarta Sans', sans-serif",
-              background: "linear-gradient(90deg, #f9a8d4, #ffffff)",
+              background: "linear-gradient(90deg, #b9a0ff, #ffffff)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",

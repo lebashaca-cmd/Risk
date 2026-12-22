@@ -1,0 +1,22 @@
+# Render Blueprint for the Risk website (Next.js).
+# The Python server in ../website must keep running as its own service: it handles
+# Discord sign-in and the dashboard. Point DASHBOARD_BACKEND_URL at it.
+services:
+  - type: web
+    name: risk-web
+    runtime: node
+    rootDir: site
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      # Needed at BUILD time: the /api/auth, /api/dash and /api/staff proxies are fixed during the build.
+      - key: DASHBOARD_BACKEND_URL
+        sync: false
+      - key: BOT_API_URL
+        value: https://6cmlijotbk.apps.bot-hosting.cloud
+      - key: BOT_API_KEY
+        sync: false

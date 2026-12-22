@@ -117,11 +117,16 @@ def collect(path, category):
         name = None
         description = None
         group = None
+        private = False  # owner-only or hidden commands stay out of the public docs
         for dec in func.decorator_list:
             if not (isinstance(dec, ast.Call) and isinstance(dec.func, ast.Attribute)):
                 continue
             attr = dec.func.attr
             owner = dec.func.value
+            if attr == "is_owner" or (attr == "check" and dec.args and isinstance(dec.args[0], ast.Name) and dec.args[0].id == "owner_only"):
+                private = True
+            if attr in ("command", "group") and any(kw.arg == "hidden" and isinstance(kw.value, ast.Constant) and kw.value.value is True for kw in dec.keywords):
+                private = True
             if attr == "has_permissions":
                 perm = permission_label(dec)
             elif attr in ("command", "group") and isinstance(owner, ast.Name) and owner.id in prefix_groups and attr == "command":
@@ -135,7 +140,7 @@ def collect(path, category):
                 elif owner.id in groups:
                     kind, name, description = "slash", keyword(dec, "name") or func.name, keyword(dec, "description")
                     group = groups[owner.id]
-        if not kind:
+        if not kind or private:
             return
         doc_desc, examples = split_doc(ast.get_docstring(func), name)
         if kind == "slash":

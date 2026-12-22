@@ -50,7 +50,7 @@ export function CommandSearch({ commands, onSelectCategory, onSelectCommand }: C
     <div ref={containerRef} className="relative">
 
       <div className="relative">
-        <div className="absolute inset-0 backdrop-blur-xl bg-[#0a0909]/50 rounded-md border border-white/10" />
+        <div className="absolute inset-0 backdrop-blur-xl bg-[#0b0a10]/50 rounded-md border border-white/10" />
         <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50 pointer-events-none z-10" />
         <input
           ref={inputRef}

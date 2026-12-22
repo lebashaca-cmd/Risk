@@ -12,7 +12,7 @@ export function DeletionForm() {
     return (
       <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
         <h3 className="text-xl font-semibold">Request received</h3>
-        <p>Your reference number is <strong className="font-mono text-[#e7cfe7]">{ref}</strong>.</p>
+        <p>Your reference number is <strong className="font-mono text-[#d6c9ff]">{ref}</strong>.</p>
         <p className="text-sm text-white/60">We&apos;ve logged your request and will act on it within 30 days. We may message you on Discord to confirm it&apos;s really you before anything is deleted or sent. Keep this reference number.</p>
       </div>
     );

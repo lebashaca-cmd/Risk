@@ -40,17 +40,17 @@ function HoverFooter() {
 
   const contactInfo = [
     {
-      icon: <Mail size={18} className="text-[#c7a9c7]" />,
+      icon: <Mail size={18} className="text-[#b9a0ff]" />,
       text: "hello@nurui.com",
       href: "mailto:hello@nurui.com",
     },
     {
-      icon: <Phone size={18} className="text-[#c7a9c7]" />,
+      icon: <Phone size={18} className="text-[#b9a0ff]" />,
       text: "+91 86373 73116",
       href: "tel:+918637373116",
     },
     {
-      icon: <MapPin size={18} className="text-[#c7a9c7]" />,
+      icon: <MapPin size={18} className="text-[#b9a0ff]" />,
       text: "Sylhet, Bangladesh",
     },
   ];
@@ -64,12 +64,12 @@ function HoverFooter() {
   ];
 
   return (
-    <footer className="bg-[#0F0F11]/10 relative h-fit rounded-3xl overflow-hidden m-8">
+    <footer className="bg-[#14121b]/10 relative h-fit rounded-3xl overflow-hidden m-8">
       <div className="max-w-7xl mx-auto p-14 z-40 relative">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 md:gap-8 lg:gap-16 pb-12">
           <div className="flex flex-col space-y-4">
             <div className="flex items-center space-x-2">
-              <span className="text-[#c7a9c7] text-3xl font-extrabold">
+              <span className="text-[#b9a0ff] text-3xl font-extrabold">
                 &hearts;
               </span>
               <span className="text-white text-3xl font-bold">Nur/ui</span>
@@ -89,12 +89,12 @@ function HoverFooter() {
                   <li key={link.label} className="relative">
                     <a
                       href={link.href}
-                      className="hover:text-[#c7a9c7] transition-colors"
+                      className="hover:text-[#b9a0ff] transition-colors"
                     >
                       {link.label}
                     </a>
                     {link.pulse && (
-                      <span className="absolute top-0 right-[-10px] w-2 h-2 rounded-full bg-[#c7a9c7] animate-pulse"></span>
+                      <span className="absolute top-0 right-[-10px] w-2 h-2 rounded-full bg-[#b9a0ff] animate-pulse"></span>
                     )}
                   </li>
                 ))}
@@ -113,12 +113,12 @@ function HoverFooter() {
                   {item.href ? (
                     <a
                       href={item.href}
-                      className="hover:text-[#c7a9c7] transition-colors"
+                      className="hover:text-[#b9a0ff] transition-colors"
                     >
                       {item.text}
                     </a>
                   ) : (
-                    <span className="hover:text-[#c7a9c7] transition-colors">
+                    <span className="hover:text-[#b9a0ff] transition-colors">
                       {item.text}
                     </span>
                   )}
@@ -137,7 +137,7 @@ function HoverFooter() {
                 key={label}
                 href={href}
                 aria-label={label}
-                className="hover:text-[#c7a9c7] transition-colors"
+                className="hover:text-[#b9a0ff] transition-colors"
               >
                 {icon}
               </a>

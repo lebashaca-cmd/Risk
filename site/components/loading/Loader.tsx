@@ -6,7 +6,7 @@ const Loader = () => {
 	return (
 		<div className="flex flex-col justify-center items-center h-[70vh]">
 			<ScaleLoader
-				color="#db87db"
+				color="#9d7bff"
 				height={40}
 				speedMultiplier={1}
 				width={10}

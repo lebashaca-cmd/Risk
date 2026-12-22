@@ -14,7 +14,7 @@ export function CommandDetails({ command }: CommandDetailsProps) {
     ) || [];
 
   return (
-    <div className="px-3 sm:px-4 pb-4 border-t border-[#c7a9c7]/8 pt-4 space-y-4">
+    <div className="px-3 sm:px-4 pb-4 border-t border-[#b9a0ff]/8 pt-4 space-y-4">
       {command.usage && <CommandUsage command={command} />}
 
       {validParameters.length > 0 && (

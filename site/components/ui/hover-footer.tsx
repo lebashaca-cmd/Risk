@@ -99,8 +99,8 @@ export const TextHoverEffect = ({
         textAnchor="middle"
         dominantBaseline="middle"
         strokeWidth="0.3"
-        className="fill-transparent stroke-[#c7a9c7] font-[helvetica] text-7xl font-bold
-        dark:stroke-[#c7a9c799]"
+        className="fill-transparent stroke-[#b9a0ff] font-[helvetica] text-7xl font-bold
+        dark:stroke-[#b9a0ff99]"
         initial={{ strokeDashoffset: 1000, strokeDasharray: 1000 }}
         animate={{
           strokeDashoffset: 0,
@@ -135,7 +135,7 @@ export const FooterBackgroundGradient = () => {
       className="absolute inset-0 z-0"
       style={{
         background:
-          "radial-gradient(125% 125% at 50% 10%, #0F0F1166 50%, #c7a9c733 100%)",
+          "radial-gradient(125% 125% at 50% 10%, #14121b66 50%, #b9a0ff33 100%)",
       }}
     />
   );

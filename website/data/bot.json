@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T18:33:34+00:00",
+  "generatedAt": "2026-12-21T21:20:06+00:00",
   "prefixes": [
     "!",
     "?",
@@ -17,10 +17,10 @@
       "permission": null
     },
     {
-      "name": "cogstatus",
-      "kind": "prefix",
+      "name": "cmd",
+      "kind": "slash",
       "category": "Info",
-      "description": "",
+      "description": "See every command. Only you can see the answer.",
       "examples": [],
       "permission": null
     },
@@ -28,10 +28,18 @@
       "name": "commands",
       "kind": "prefix",
       "category": "Info",
-      "description": "Sends you a private list of all commands (or one category) in a DM, so the server doesn't see it.",
+      "description": "Shows the commands in a message only you can see (press the button it posts).",
       "examples": [
         "!cmd | !cmd music | !cmd vip"
       ],
+      "permission": null
+    },
+    {
+      "name": "commands",
+      "kind": "slash",
+      "category": "Info",
+      "description": "See every command. Only you can see the answer.",
+      "examples": [],
       "permission": null
     },
     {
@@ -509,7 +517,7 @@
       "name": "invite",
       "kind": "prefix",
       "category": "Utility",
-      "description": "Gives the link to add the bot to a server.",
+      "description": "Shows the bot's banner with buttons to add it and to open the website.",
       "examples": [
         ""
       ],
@@ -4786,7 +4794,8 @@
       "category": "Tickets",
       "description": "Posts the ticket panel.",
       "examples": [
-        "\"category_id\" @staff"
+        "<category> @staff  (category: its ID, its name,",
+        "leave it out to use this channel's category)"
       ],
       "permission": "Manage Channels"
     },
@@ -5659,6 +5668,92 @@
       "permission": null
     },
     {
+      "name": "activity",
+      "kind": "prefix",
+      "category": "Lookup Plus",
+      "description": "Shows what someone is doing right now: the game, song, stream or status.",
+      "examples": [
+        "@user"
+      ],
+      "permission": null
+    },
+    {
+      "name": "anime",
+      "kind": "prefix",
+      "category": "Lookup Plus",
+      "description": "Looks up an anime by name, or finds which anime a screenshot is from.",
+      "examples": [
+        "Frieren,",
+        "attach",
+        "reply to a screenshot"
+      ],
+      "permission": null
+    },
+    {
+      "name": "antinuke",
+      "kind": "prefix",
+      "category": "Antinuke",
+      "description": "Shows the anti-nuke settings.",
+      "examples": [
+        ""
+      ],
+      "permission": "Administrator"
+    },
+    {
+      "name": "antinuke limit",
+      "kind": "prefix",
+      "category": "Antinuke",
+      "description": "Sets how many of an action is too many per minute (0 turns that check off).",
+      "examples": [
+        "ban 3"
+      ],
+      "permission": null
+    },
+    {
+      "name": "antinuke logs",
+      "kind": "prefix",
+      "category": "Antinuke",
+      "description": "Sets where anti-nuke reports go (leave empty to use owner DMs).",
+      "examples": [
+        "#security"
+      ],
+      "permission": null
+    },
+    {
+      "name": "antinuke off",
+      "kind": "prefix",
+      "category": "Antinuke",
+      "description": "Turns anti-nuke off.",
+      "examples": [],
+      "permission": null
+    },
+    {
+      "name": "antinuke on",
+      "kind": "prefix",
+      "category": "Antinuke",
+      "description": "Turns anti-nuke on.",
+      "examples": [],
+      "permission": null
+    },
+    {
+      "name": "antinuke punish",
+      "kind": "prefix",
+      "category": "Antinuke",
+      "description": "Chooses the punishment: strip, kick or ban.",
+      "examples": [
+        "ban"
+      ],
+      "permission": null
+    },
+    {
+      "name": "antinuke reset",
+      "kind": "prefix",
+      "category": "Antinuke",
+      "description": "Puts every anti-nuke setting back to the default (turned off).",
+      "examples": [],
+      "permission": null
+    },
+    {
       "name": "autodelete",
       "kind": "prefix",
       "category": "VIP",
@@ -6280,6 +6375,16 @@
       "permission": null
     },
     {
+      "name": "quarantine",
+      "kind": "prefix",
+      "category": "Antinuke",
+      "description": "Takes away all of someone's roles and puts them in a no-talking role.",
+      "examples": [
+        "@user reason"
+      ],
+      "permission": "Manage Roles, Moderate Members"
+    },
+    {
       "name": "queue",
       "kind": "prefix",
       "category": "Music",
@@ -6298,6 +6403,44 @@
         ""
       ],
       "permission": null
+    },
+    {
+      "name": "raidmode",
+      "kind": "prefix",
+      "category": "Antinuke",
+      "description": "Shows whether raid mode is on.",
+      "examples": [
+        ""
+      ],
+      "permission": "Manage Server"
+    },
+    {
+      "name": "raidmode off",
+      "kind": "prefix",
+      "category": "Antinuke",
+      "description": "Turns raid mode off.",
+      "examples": [],
+      "permission": null
+    },
+    {
+      "name": "raidmode on",
+      "kind": "prefix",
+      "category": "Antinuke",
+      "description": "Turns raid mode on for a while: everyone who joins is kicked, timed out or banned.",
+      "examples": [
+        "30m kick"
+      ],
+      "permission": null
+    },
+    {
+      "name": "redeem",
+      "kind": "prefix",
+      "category": "Vip Keys",
+      "description": "Redeems a VIP key for this server.",
+      "examples": [
+        "RISK-XXXX-XXXX-XXXX-XXXX"
+      ],
+      "permission": "Manage Server"
     },
     {
       "name": "remove",
@@ -6388,6 +6531,16 @@
         ""
       ],
       "permission": "Manage Server"
+    },
+    {
+      "name": "search",
+      "kind": "prefix",
+      "category": "Lookup Plus",
+      "description": "Searches the web and shows the top results.",
+      "examples": [
+        "how do volcanoes form"
+      ],
+      "permission": null
     },
     {
       "name": "seek",
@@ -6570,6 +6723,16 @@
       "permission": "Administrator"
     },
     {
+      "name": "unquarantine",
+      "kind": "prefix",
+      "category": "Antinuke",
+      "description": "Gives a quarantined person their roles back.",
+      "examples": [
+        "@user"
+      ],
+      "permission": "Manage Roles, Moderate Members"
+    },
+    {
       "name": "unschedule",
       "kind": "prefix",
       "category": "VIP",
@@ -6700,32 +6863,12 @@
       "permission": "Manage Messages"
     },
     {
-      "name": "vipgrant",
-      "kind": "prefix",
-      "category": "VIP",
-      "description": "Owner only. Gives a server VIP for some days (0 = no end).",
-      "examples": [
-        "<server id> [days] [basic|lifetime|white|supreme] [note]"
-      ],
-      "permission": null
-    },
-    {
       "name": "vipinrole",
       "kind": "prefix",
       "category": "VIP",
       "description": "VIP. Lists the members who have a role.",
       "examples": [
         "@Moderators"
-      ],
-      "permission": null
-    },
-    {
-      "name": "viplist",
-      "kind": "prefix",
-      "category": "VIP",
-      "description": "Owner only. Lists servers that have VIP.",
-      "examples": [
-        ""
       ],
       "permission": null
     },
@@ -6770,16 +6913,6 @@
       "permission": "Manage Messages"
     },
     {
-      "name": "viprevoke",
-      "kind": "prefix",
-      "category": "VIP",
-      "description": "Owner only. Removes a server's VIP.",
-      "examples": [
-        "<server id>"
-      ],
-      "permission": null
-    },
-    {
       "name": "viprolecolor",
       "kind": "prefix",
       "category": "VIP",
@@ -6798,16 +6931,6 @@
         "[#channel] message"
       ],
       "permission": "Manage Messages"
-    },
-    {
-      "name": "viptier",
-      "kind": "prefix",
-      "category": "VIP",
-      "description": "Owner only. Changes which plan a VIP server is on.",
-      "examples": [
-        "<server id> <basic|lifetime|white|supreme>"
-      ],
-      "permission": null
     },
     {
       "name": "volume",

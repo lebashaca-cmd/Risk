@@ -47,7 +47,7 @@ function List({ items }: { items: string[] }) {
     <ul className="space-y-1.5 mt-1">
       {items.map((item, i) => (
         <li key={i} className="flex items-start gap-2">
-          <span className="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#c7a9c7" }} />
+          <span className="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#b9a0ff" }} />
           <span>{item}</span>
         </li>
       ))}
@@ -193,7 +193,7 @@ export default function TermsPage() {
               href="https://discord.gg/vdwDd8HzR2"
               target="_blank"
               rel="noreferrer"
-              className="text-[#c7a9c7] hover:text-white transition-colors"
+              className="text-[#b9a0ff] hover:text-white transition-colors"
             >
               discord.gg/vdwDd8HzR2
             </Link>
