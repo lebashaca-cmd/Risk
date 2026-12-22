@@ -29,8 +29,11 @@ The staff panel (`/staff`) was not ported; it still runs from `website/`.
 
 ## Deploying on Render
 
-1. Keep the Python server in `website/` running (its own Render service). It handles Discord sign-in and the dashboard API.
-2. In that service, set `SITE_URL` to this site's address and add `https://<this-site>/api/auth/callback` as a redirect in the Discord Developer Portal.
-3. Create this site from `site/render.yaml` (service `risk-web`). Set `DASHBOARD_BACKEND_URL` to the Python service's address **before the first build**; changing it later needs a redeploy.
+`site/` is self-contained: the Next site and the Python dashboard backend (`backend/`, copied from `website/`) run together in one Docker service. Nothing outside `site/` is needed.
+
+1. In Render, create a **new Web Service** (Docker runtime) from this repo with root directory `site`, or use `site/render.yaml`. An existing Python service can't switch to Docker, so create a new one.
+2. Set the environment variables marked `sync: false` in `render.yaml`. At minimum `SITE_URL` (the site's public address), `DASHBOARD_KEY` and `DISCORD_CLIENT_SECRET` for sign-in.
+3. In the Discord Developer Portal, add `https://<your-site>/api/auth/callback` as a redirect.
 4. Upload the updated `main.py` to the bot so `/status` includes the live avatar, name and counts. Without it the site shows Risk's built-in profile.
-5. In `website/render.yaml`, `BOT_STATUS_URL` should be `https://6cmlijotbk.apps.bot-hosting.cloud/status`.
+
+Local: `pip install -r requirements.txt && npm ci && DASHBOARD_BACKEND_URL=http://127.0.0.1:8788 npm run build && ./start.sh`

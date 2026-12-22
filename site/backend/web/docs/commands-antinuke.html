@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antinuke commands · Risk docs</title>
+<meta name="description" content="Documentation for the Risk Discord bot.">
+<meta property="og:site_name" content="Risk docs">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Antinuke commands · Risk docs">
+<meta property="og:description" content="Documentation for the Risk Discord bot.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#131314">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+<script type="module" src="/assets/js/consent.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="./">Risk <span>docs</span></a>
+  <div class="search" role="search">
+    <label class="sr" for="q">Search the docs</label>
+    <input id="q" type="search" placeholder="Search commands, guides and variables" autocomplete="off" data-search-input>
+    <ul class="results" data-search-results hidden></ul>
+  </div>
+  <button class="menu-toggle" type="button" data-menu aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="back" href="/" data-home>Back to Risk</a>
+</header>
+<div class="shell">
+  <aside class="side" id="side" data-side><div class="nav-group"><p class="nav-title">Start here</p><ul><li><a href="./">Risk documentation</a></li><li><a href="getting-started">Getting started</a></li><li><a href="dashboard">The dashboard</a></li></ul></div><div class="nav-group"><p class="nav-title">Features</p><ul><li><a href="moderation">Moderation and auto-mod</a></li><li><a href="levels">Levels and XP</a></li><li><a href="economy">Economy and games</a></li><li><a href="tickets">Tickets</a></li><li><a href="logs">Server logs</a></li><li><a href="community">Community tools</a></li><li><a href="welcome">Welcome and leave</a></li><li><a href="streams">Stream alerts</a></li><li><a href="utility">Utility, fun and lookups</a></li></ul></div><div class="nav-group"><p class="nav-title">Customising</p><ul><li><a href="messages">Message templates</a></li><li><a href="variables">Variables</a></li><li><a href="command-rules">Command rules</a></li></ul></div><div class="nav-group"><p class="nav-title">VIP</p><ul><li><a href="vip">VIP plans</a></li><li><a href="vip-commands">VIP commands</a></li></ul></div><div class="nav-group"><p class="nav-title">Reference</p><ul><li><a href="commands">All commands</a></li><li><a href="permissions">Permissions</a></li><li><a href="faq">Troubleshooting</a></li></ul></div><div class="nav-group"><p class="nav-title">Command reference</p><ul><li><a href="commands-info">Info</a></li><li><a href="commands-moderation">Moderation</a></li><li><a href="commands-utility">Utility</a></li><li><a href="commands-fun">Fun</a></li><li><a href="commands-economy">Economy</a></li><li><a href="commands-levels">Levels</a></li><li><a href="commands-community">Community</a></li><li><a href="commands-tickets">Tickets</a></li><li><a href="commands-server-logs">Server logs</a></li><li><a href="commands-welcome">Welcome</a></li><li><a href="commands-lookups">Lookups</a></li><li><a href="commands-ai">AI</a></li><li><a href="commands-music">Music</a></li><li><a href="commands-vip">VIP</a></li><li><a href="commands-antinuke" aria-current="page">Antinuke</a></li><li><a href="commands-lookup-plus">Lookup Plus</a></li><li><a href="commands-music-panel">Music Panel</a></li><li><a href="commands-vip-keys">Vip Keys</a></li></ul></div></aside>
+  <main id="content" tabindex="-1">
+    <article>
+      <h1>Antinuke commands</h1>
+      <p> Anyone can use a command unless it says it needs a permission. If your server changed the prefix, use that instead of <code>!</code>.</p><p><label class="filter">Filter these commands <input type="search" data-filter placeholder="Type a command or a word" autocomplete="off"></label></p><div data-filter-list><div class="cmd" id="cmd-antinuke" data-search="antinuke shows the anti-nuke settings."><h3><code>!antinuke</code><a class="anchor" href="#cmd-antinuke" aria-label="Link to this command">#</a></h3><p class="meta"><span class="tag">Needs Administrator</span></p><p>Shows the anti-nuke settings.</p></div>
+<div class="cmd" id="cmd-antinuke-limit" data-search="antinuke limit sets how many of an action is too many per minute (0 turns that check off)."><h3><code>!antinuke limit</code><a class="anchor" href="#cmd-antinuke-limit" aria-label="Link to this command">#</a></h3><p class="meta"><span class="tag tag-quiet">Anyone can use it</span></p><p>Sets how many of an action is too many per minute (0 turns that check off).</p><p class="usage">Try it: <code>!antinuke limit ban 3</code></p></div>
+<div class="cmd" id="cmd-antinuke-logs" data-search="antinuke logs sets where anti-nuke reports go (leave empty to use owner dms)."><h3><code>!antinuke logs</code><a class="anchor" href="#cmd-antinuke-logs" aria-label="Link to this command">#</a></h3><p class="meta"><span class="tag tag-quiet">Anyone can use it</span></p><p>Sets where anti-nuke reports go (leave empty to use owner DMs).</p><p class="usage">Try it: <code>!antinuke logs #security</code></p></div>
+<div class="cmd" id="cmd-antinuke-off" data-search="antinuke off turns anti-nuke off."><h3><code>!antinuke off</code><a class="anchor" href="#cmd-antinuke-off" aria-label="Link to this command">#</a></h3><p class="meta"><span class="tag tag-quiet">Anyone can use it</span></p><p>Turns anti-nuke off.</p></div>
+<div class="cmd" id="cmd-antinuke-on" data-search="antinuke on turns anti-nuke on."><h3><code>!antinuke on</code><a class="anchor" href="#cmd-antinuke-on" aria-label="Link to this command">#</a></h3><p class="meta"><span class="tag tag-quiet">Anyone can use it</span></p><p>Turns anti-nuke on.</p></div>
+<div class="cmd" id="cmd-antinuke-punish" data-search="antinuke punish chooses the punishment: strip, kick or ban."><h3><code>!antinuke punish</code><a class="anchor" href="#cmd-antinuke-punish" aria-label="Link to this command">#</a></h3><p class="meta"><span class="tag tag-quiet">Anyone can use it</span></p><p>Chooses the punishment: strip, kick or ban.</p><p class="usage">Try it: <code>!antinuke punish ban</code></p></div>
+<div class="cmd" id="cmd-antinuke-reset" data-search="antinuke reset puts every anti-nuke setting back to the default (turned off)."><h3><code>!antinuke reset</code><a class="anchor" href="#cmd-antinuke-reset" aria-label="Link to this command">#</a></h3><p class="meta"><span class="tag tag-quiet">Anyone can use it</span></p><p>Puts every anti-nuke setting back to the default (turned off).</p></div>
+<div class="cmd" id="cmd-quarantine" data-search="quarantine takes away all of someone&#x27;s roles and puts them in a no-talking role."><h3><code>!quarantine</code><a class="anchor" href="#cmd-quarantine" aria-label="Link to this command">#</a></h3><p class="meta"><span class="tag">Needs Manage Roles, Moderate Members</span></p><p>Takes away all of someone&#x27;s roles and puts them in a no-talking role.</p><p class="usage">Try it: <code>!quarantine @user reason</code></p></div>
+<div class="cmd" id="cmd-raidmode" data-search="raidmode shows whether raid mode is on."><h3><code>!raidmode</code><a class="anchor" href="#cmd-raidmode" aria-label="Link to this command">#</a></h3><p class="meta"><span class="tag">Needs Manage Server</span></p><p>Shows whether raid mode is on.</p></div>
+<div class="cmd" id="cmd-raidmode-off" data-search="raidmode off turns raid mode off."><h3><code>!raidmode off</code><a class="anchor" href="#cmd-raidmode-off" aria-label="Link to this command">#</a></h3><p class="meta"><span class="tag tag-quiet">Anyone can use it</span></p><p>Turns raid mode off.</p></div>
+<div class="cmd" id="cmd-raidmode-on" data-search="raidmode on turns raid mode on for a while: everyone who joins is kicked, timed out or banned."><h3><code>!raidmode on</code><a class="anchor" href="#cmd-raidmode-on" aria-label="Link to this command">#</a></h3><p class="meta"><span class="tag tag-quiet">Anyone can use it</span></p><p>Turns raid mode on for a while: everyone who joins is kicked, timed out or banned.</p><p class="usage">Try it: <code>!raidmode on 30m kick</code></p></div>
+<div class="cmd" id="cmd-unquarantine" data-search="unquarantine gives a quarantined person their roles back."><h3><code>!unquarantine</code><a class="anchor" href="#cmd-unquarantine" aria-label="Link to this command">#</a></h3><p class="meta"><span class="tag">Needs Manage Roles, Moderate Members</span></p><p>Gives a quarantined person their roles back.</p><p class="usage">Try it: <code>!unquarantine @user</code></p></div></div><p class="empty" data-filter-empty hidden>No command matches that.</p>
+    </article>
+    <nav class="pager" aria-label="Previous and next page"><a href="commands-vip"><span>Previous</span>VIP commands</a><a class="next" href="commands-lookup-plus"><span>Next</span>Lookup Plus commands</a></nav>
+  </main>
+  
+</div>
+<footer class="foot">
+  <p>Risk documentation. Spotted something wrong or missing? Tell us in the support server.</p>
+  <p>&copy; 2026 Risk. <a href="/privacy" data-main>Privacy</a> &middot; <a href="/terms" data-main>Terms</a> &middot; <a href="/accessibility" data-main>Accessibility</a> &middot; <a href="/data-deletion" data-main>Delete my data</a> &middot; <button type="button" data-consent-open>Cookie settings</button></p>
+</footer>
+</body>
+</html>

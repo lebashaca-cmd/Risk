@@ -1,22 +1,42 @@
-# Render Blueprint for the Risk website (Next.js).
-# The Python server in ../website must keep running as its own service: it handles
-# Discord sign-in and the dashboard. Point DASHBOARD_BACKEND_URL at it.
+# One Render service runs everything: the Next site AND the Python dashboard backend (backend/).
+# Create it as a Web Service with the Docker runtime (an existing Python service can't switch runtime).
 services:
   - type: web
     name: risk-web
-    runtime: node
+    runtime: docker
     rootDir: site
+    dockerfilePath: ./Dockerfile
     plan: starter
-    buildCommand: npm ci && npm run build
-    startCommand: npm start
     healthCheckPath: /
+    autoDeploy: true
     envVars:
-      - key: NODE_VERSION
-        value: 22
-      # Needed at BUILD time: the /api/auth, /api/dash and /api/staff proxies are fixed during the build.
-      - key: DASHBOARD_BACKEND_URL
-        sync: false
       - key: BOT_API_URL
         value: https://6cmlijotbk.apps.bot-hosting.cloud
+      - key: BOT_STATUS_URL
+        value: https://6cmlijotbk.apps.bot-hosting.cloud/status
+      - key: CLIENT_ID
+        value: "1557594467551412356"
+      - key: SITE_NAME
+        value: Risk
+      - key: TRUST_PROXY
+        value: "1"
+      - key: TRUST_CLOUDFLARE
+        value: "1"
+      - key: SITE_URL
+        sync: false
+      - key: DASHBOARD_KEY
+        sync: false
+      - key: DISCORD_CLIENT_SECRET
+        sync: false
+      - key: SUPPORT_URL
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: SECURITY_CONTACT
+        sync: false
+      - key: DELETION_WEBHOOK_URL
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
       - key: BOT_API_KEY
         sync: false
