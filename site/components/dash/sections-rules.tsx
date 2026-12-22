@@ -34,7 +34,7 @@ export const SECTION_LABEL: Record<string, string> = {
 
 export function Upsell({ url, what }: { url: string | null; what: string }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#c7a9c7]/30 bg-[#c7a9c7]/[0.06] p-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#b9a0ff]/30 bg-[#b9a0ff]/[0.06] p-4">
       <p className="flex items-center gap-2 text-sm text-white/80">
         <VipBadge /> {what}
       </p>
@@ -79,7 +79,7 @@ export function Overview({ d, guildName, guildIcon, go }: { d: AllSettings["over
           </p>
           <div role="img" aria-label={`${done} of ${d.checklist.length} setup steps done`} className="mt-2 flex gap-1">
             {d.checklist.map((i) => (
-              <i key={i.id} className={cn("h-1.5 flex-1 rounded-full", i.done ? "bg-[#c7a9c7]" : "bg-white/10")} />
+              <i key={i.id} className={cn("h-1.5 flex-1 rounded-full", i.done ? "bg-[#b9a0ff]" : "bg-white/10")} />
             ))}
           </div>
         </div>
@@ -97,7 +97,7 @@ export function Overview({ d, guildName, guildIcon, go }: { d: AllSettings["over
         <ul className="flex flex-col gap-1.5">
           {d.checklist.map((i) => (
             <li key={i.id} className="flex items-center gap-3 rounded-xl border border-white/10 px-3 py-2">
-              <span aria-hidden className={cn("grid h-5 w-5 place-items-center rounded-full text-xs", i.done ? "bg-[#c7a9c7] text-black" : "border border-white/20")}>{i.done ? "✓" : ""}</span>
+              <span aria-hidden className={cn("grid h-5 w-5 place-items-center rounded-full text-xs", i.done ? "bg-[#b9a0ff] text-black" : "border border-white/20")}>{i.done ? "✓" : ""}</span>
               <span className="flex-1 text-sm text-white/80">
                 {i.label}
                 <span className="sr-only">{i.done ? " (done)" : " (not done)"}</span>

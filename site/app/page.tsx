@@ -1,6 +1,6 @@
 "use client";
 
-import FluidFieldBackground from "@/components/background/ui/fluid-field";
+import { useBotProfile } from "@/lib/use-bot-profile";
 import Link from "next/link";
 import { SiDiscord } from "react-icons/si";
 import { IoTerminal } from "react-icons/io5";
@@ -170,7 +170,7 @@ function FAQ() {
               onClick={() => setOpen(open === i ? null : i)}
             >
               {f.q}
-              <span className="ml-4 text-[#c7a9c7] text-lg leading-none">{open === i ? "−" : "+"}</span>
+              <span className="ml-4 text-[#b9a0ff] text-lg leading-none">{open === i ? "−" : "+"}</span>
             </button>
             {open === i && (
               <p className="px-6 pb-4 text-white/50 text-sm leading-relaxed">{f.a}</p>
@@ -183,19 +183,26 @@ function FAQ() {
 }
 
 export default function HomePage() {
+  const profile = useBotProfile();
   return (
     <>
       <main className="relative isolate min-h-[calc(100vh-5rem)] flex flex-col items-center justify-center px-4 pt-24 pb-16">
         <div
-          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-black"
+          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[#0b0a10]"
           aria-hidden="true"
         >
-          <FluidFieldBackground className="h-full w-full" brightness={0.75} />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.3) 45%, #000 88%, #000 100%)",
+                "radial-gradient(50% 42% at 50% 0%, rgba(125,90,240,0.42), transparent 72%), radial-gradient(36% 30% at 88% 30%, rgba(157,123,255,0.16), transparent 70%), radial-gradient(30% 28% at 6% 55%, rgba(109,79,224,0.14), transparent 72%)",
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(to bottom, rgba(11,10,16,0) 0%, rgba(11,10,16,0.3) 45%, #0b0a10 88%, #0b0a10 100%)",
             }}
           />
         </div>
@@ -203,17 +210,17 @@ export default function HomePage() {
           <div className="space-y-5">
             <div className="flex justify-center mb-2">
               <img
-                src="/Risk.gif"
-                alt="Risk"
+                src={profile.avatar}
+                alt={profile.name}
                 width={112}
                 height={112}
-                className="rounded-md"
+                className="h-28 w-28 rounded-full object-cover ring-2 ring-[#9d7bff]/40 shadow-[0_0_40px_rgba(157,123,255,0.35)]"
               />
             </div>
             <h1
               className="text-5xl sm:text-6xl md:text-[4.5rem] font-bold tracking-tight leading-[1.1]"
               style={{
-                background: "linear-gradient(135deg, #c7a9c7 0%, #c7a9c7 60%, #c7a9c7 100%)",
+                background: "linear-gradient(135deg, #b9a0ff 0%, #b9a0ff 60%, #b9a0ff 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 backgroundClip: "text",
@@ -227,7 +234,7 @@ export default function HomePage() {
                 <span
                   className="font-medium"
                   style={{
-                    backgroundImage: "linear-gradient(to right, #f472b6, #ffffff)",
+                    backgroundImage: "linear-gradient(to right, #9d7bff, #ffffff)",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     backgroundClip: "text",
@@ -244,7 +251,7 @@ export default function HomePage() {
                 >
                   <defs>
                     <linearGradient id="multiPurposeSquiggle" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#f472b6" />
+                      <stop offset="0%" stopColor="#9d7bff" />
                       <stop offset="100%" stopColor="#ffffff" />
                     </linearGradient>
                   </defs>
@@ -289,7 +296,7 @@ export default function HomePage() {
 
       <section className="px-4 pb-32 max-w-3xl mx-auto text-center">
         <div className="glass-panel p-10 flex flex-col items-center gap-6">
-          <BsStack size={32} style={{ color: "#c7a9c7" }} />
+          <BsStack size={32} style={{ color: "#b9a0ff" }} />
           <h2 className="text-3xl font-semibold text-gradient">Ready to get started?</h2>
           <p className="text-white/50 max-w-sm">Add Risk to your server today and experience the difference.</p>
           <Link

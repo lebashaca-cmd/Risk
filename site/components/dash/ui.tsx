@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils";
 import type { Meta, TemplateVariable } from "@/types/dash";
 
 export const inputCls =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 transition-colors focus:border-[#c7a9c7]/60 focus:bg-white/[0.05] focus:outline-none disabled:opacity-50";
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 transition-colors focus:border-[#b9a0ff]/60 focus:bg-white/[0.05] focus:outline-none disabled:opacity-50";
 export const btnCls =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2 text-sm text-white/80 transition-colors hover:bg-white/[0.09] hover:text-white disabled:cursor-not-allowed disabled:opacity-40";
 export const btnPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-[#c7a9c7] px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-[#d8bfd8] disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-[#b9a0ff] px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-[#cfc6f5] disabled:cursor-not-allowed disabled:opacity-40";
 
 export function Group({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
@@ -58,7 +58,7 @@ export function Toggle({ label, hint, value, onChange, disabled }: { label: stri
         aria-describedby={hint ? `${id}-hint` : undefined}
         disabled={disabled}
         onClick={() => onChange(!value)}
-        className={cn("relative mt-0.5 h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-50", value ? "border-[#c7a9c7] bg-[#c7a9c7]" : "border-white/15 bg-white/10")}
+        className={cn("relative mt-0.5 h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-50", value ? "border-[#b9a0ff] bg-[#b9a0ff]" : "border-white/15 bg-white/10")}
       >
         <span className={cn("absolute top-0.5 h-4.5 w-4.5 rounded-full transition-all", value ? "left-[22px] bg-black" : "left-0.5 bg-white/70")} style={{ width: 18, height: 18 }} />
       </button>
@@ -180,7 +180,7 @@ export function TextField({ label, value, onChange, max, placeholder, hint, rows
                 className={cn("flex w-full flex-col gap-0.5 rounded-lg px-3 py-2 text-left text-sm", i === active ? "bg-white/10" : "hover:bg-white/5")}
               >
                 <span className="flex items-center gap-2">
-                  <code className="text-[#c7a9c7]">{v.token}</code>
+                  <code className="text-[#b9a0ff]">{v.token}</code>
                   <span className="text-xs text-white/35">{v.group}</span>
                 </span>
                 <span className="text-xs text-white/50">{v.description}</span>
@@ -474,7 +474,7 @@ export function TagEditor({ label, values, onChange, max, maxLength, minLength =
         </div>
       )}
       {note && (
-        <p role="status" className="text-xs text-[#c7a9c7]">
+        <p role="status" className="text-xs text-[#b9a0ff]">
           {note}
         </p>
       )}
@@ -483,7 +483,7 @@ export function TagEditor({ label, values, onChange, max, maxLength, minLength =
 }
 
 export function VipBadge() {
-  return <span className="rounded-md bg-[#c7a9c7]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#e7cfe7]">VIP</span>;
+  return <span className="rounded-md bg-[#b9a0ff]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#d6c9ff]">VIP</span>;
 }
 
 /** Greys out and disables everything inside (for features a server hasn't unlocked). */

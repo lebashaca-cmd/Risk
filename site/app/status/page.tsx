@@ -37,9 +37,9 @@ function StatCard({
   unit?: string;
 }) {
   return (
-    <div className="glass-panel p-5 transition-colors hover:bg-[#c7a9c7]/[0.02]">
+    <div className="glass-panel p-5 transition-colors hover:bg-[#b9a0ff]/[0.02]">
       <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-[#c7a9c7]/10 text-[#c7a9c7] border border-[#c7a9c7]/20">
+        <div className="p-2 rounded-lg bg-[#b9a0ff]/10 text-[#b9a0ff] border border-[#b9a0ff]/20">
           {icon}
         </div>
         <div className="text-white/50 text-xs sm:text-sm font-medium">{label}</div>
@@ -56,7 +56,7 @@ function ShardRow({ shard }: { shard: ShardInfo }) {
   const isOnline = (shard.status ?? "online").toLowerCase() === "online";
 
   return (
-    <div className="rounded-lg border border-[#c7a9c7]/15 bg-[#c7a9c7]/[0.02] px-3 py-3 sm:px-4 hover:bg-[#c7a9c7]/[0.035] transition-colors">
+    <div className="rounded-lg border border-[#b9a0ff]/15 bg-[#b9a0ff]/[0.02] px-3 py-3 sm:px-4 hover:bg-[#b9a0ff]/[0.035] transition-colors">
       <div className="grid grid-cols-2 md:grid-cols-12 gap-3 md:gap-4 items-center">
         <div className="md:col-span-2">
           <p className="text-[11px] text-white/45 uppercase tracking-wide mb-1 md:hidden">
@@ -224,13 +224,13 @@ export default function StatusPage() {
         <div className="w-full glass-panel p-6 sm:p-7">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-[#c7a9c7]/10 rounded-lg text-[#c7a9c7] border border-[#c7a9c7]/20">
+              <div className="p-2 bg-[#b9a0ff]/10 rounded-lg text-[#b9a0ff] border border-[#b9a0ff]/20">
                 <BsStack size={18} />
               </div>
               <h3 className="text-lg sm:text-xl font-semibold text-white">Shards</h3>
             </div>
-            <div className="px-3 py-1 bg-[#c7a9c7]/10 rounded-lg border border-[#c7a9c7]/20">
-              <span className="text-[#c7a9c7] text-xs sm:text-sm font-medium">
+            <div className="px-3 py-1 bg-[#b9a0ff]/10 rounded-lg border border-[#b9a0ff]/20">
+              <span className="text-[#b9a0ff] text-xs sm:text-sm font-medium">
                 {shardCount} {shardCount === 1 ? "Shard" : "Shards"}
               </span>
             </div>

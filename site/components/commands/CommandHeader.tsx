@@ -39,17 +39,17 @@ export function CommandHeader({
           </h3>
 
           {command.donor && (
-            <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-xs font-medium bg-[#c7a9c7]/12 text-[#c7a9c7] border border-[#c7a9c7]/20 shrink-0">
+            <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-xs font-medium bg-[#b9a0ff]/12 text-[#b9a0ff] border border-[#b9a0ff]/20 shrink-0">
               Donor
             </span>
           )}
 
           <button
             onClick={copyCommand}
-            className="p-1 rounded-md transition-colors duration-150 hover:bg-[#c7a9c7]/10 shrink-0"
+            className="p-1 rounded-md transition-colors duration-150 hover:bg-[#b9a0ff]/10 shrink-0"
             aria-label="Copy command"
           >
-            <CopyIcon className="w-3 h-3 text-[#c7a9c7]/60 transition-colors duration-150" />
+            <CopyIcon className="w-3 h-3 text-[#b9a0ff]/60 transition-colors duration-150" />
           </button>
         </div>
       </div>
@@ -60,7 +60,7 @@ export function CommandHeader({
             {command.aliases.slice(0, 2).map((alias) => (
               <span
                 key={alias}
-                className="px-1.5 py-0.5 rounded text-xs font-medium bg-[#c7a9c7]/8 text-[#c7a9c7]/80 max-w-20 truncate shrink min-w-0"
+                className="px-1.5 py-0.5 rounded text-xs font-medium bg-[#b9a0ff]/8 text-[#b9a0ff]/80 max-w-20 truncate shrink min-w-0"
               >
                 {alias}
               </span>
@@ -76,7 +76,7 @@ export function CommandHeader({
         {hasContent && (
           <ChevronDownIcon
             className={cn(
-              "w-4 h-4 text-[#c7a9c7]/50 transition-transform duration-150 shrink-0",
+              "w-4 h-4 text-[#b9a0ff]/50 transition-transform duration-150 shrink-0",
               isExpanded && "rotate-180"
             )}
           />

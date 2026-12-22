@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESC}}">
+  <link rel="canonical" href="{{URL}}">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0a10">
+  <meta property="og:site_name" content="Risk">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESC}}">
+  <meta property="og:url" content="{{URL}}">
+  <meta property="og:image" content="{{IMAGE}}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Risk: tickets, logs and moderation for Discord">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{TITLE}}">
+  <meta name="twitter:description" content="{{DESC}}">
+  <meta name="twitter:image" content="{{IMAGE}}">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/favicon.png">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/v2.css">
+</head>
+<body>
+  <a class="skip" href="#app">Skip to main content</a>
+
+  <header class="nav-wrap">
+    <div class="nav" data-open="false">
+      <a class="wordmark" href="/" data-link data-home aria-label="Risk home">
+        <img class="logo-img" src="/assets/logo.jpg" alt="" width="28" height="28">
+        <span class="wm-text">Risk</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="bar-a" d="M5 8h14"/><path class="bar-b" d="M5 16h14"/></svg>
+      </button>
+      <div class="nav-panel" id="nav-panel" role="group" aria-label="Site menu">
+        <nav class="nav-links" aria-label="Main">
+          <span class="nav-ind" aria-hidden="true"></span>
+          <a href="/commands" data-link>Commands</a>
+          <a class="nav-status" href="/status" data-link aria-label="Status"><span class="status-dot" data-status-dot data-state="checking"></span>Status</a>
+          <a href="/dashboard" data-link data-dashboard>Dashboard</a>
+          <a href="/commands" data-support target="_blank" rel="noopener noreferrer">Support</a>
+        </nav>
+        <a class="btn btn-primary btn-small" data-invite href="/commands">Add to Discord</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1"{{PRERENDER_ATTR}}>
+    {{MAIN}}
+  </main>
+
+  <footer class="site-footer" aria-label="Site footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="wordmark" href="/" data-link data-home aria-label="Risk home">
+            <img class="logo-img" src="/assets/logo.jpg" alt="" width="28" height="28">
+            <span>risk</span>
+          </a>
+          <p>Music, moderation, tickets, levels and more for your Discord server.</p>
+          <a class="btn btn-primary btn-small" data-invite href="/commands">Add to server</a>
+        </div>
+        <nav class="footer-col" aria-labelledby="footer-explore">
+          <h2 id="footer-explore">Explore</h2>
+          <ul>
+            <li><a href="/commands" data-link>Commands</a></li>
+            <li><a href="/docs/" data-docs>Docs</a></li>
+            <li><a href="/vip" data-link>VIP</a></li>
+            <li><a href="/status" data-link>Status</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-labelledby="footer-manage">
+          <h2 id="footer-manage">Manage</h2>
+          <ul>
+            <li><a href="/dashboard" data-link data-dashboard>Dashboard</a></li>
+            <li><a href="/staff" data-link data-staff>Staff panel</a></li>
+            <li><a href="/commands" data-support target="_blank" rel="noopener noreferrer">Support server</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-labelledby="footer-legal">
+          <h2 id="footer-legal">Legal and privacy</h2>
+          <ul>
+            <li><a href="/terms">Terms of Service</a></li>
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="/accessibility">Accessibility</a></li>
+            <li><a href="/data-deletion">Delete my data</a></li>
+            <li><button class="linkbutton" type="button" data-consent-open>Cookie settings</button></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-base">
+        <p>&copy; {{YEAR}} Risk. All rights reserved.</p>
+        <p>Risk isn't affiliated with Discord Inc.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/assets/js/consent.js"></script>
+  <script type="module" src="/assets/js/app.js"></script>
+  <script src="https://checkout.shoppex.io/embed/embed.iife.js" defer></script>
+</body>
+</html>

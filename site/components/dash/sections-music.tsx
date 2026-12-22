@@ -19,7 +19,7 @@ function Slider({ label, value, min, max, step, show, onChange }: { label: strin
   return (
     <label className="grid grid-cols-[7rem_1fr_4rem] items-center gap-3 text-sm text-white/80">
       <span>{label}</span>
-      <input type="range" min={min} max={max} step={step} value={value} className="accent-[#c7a9c7]" onChange={(e) => onChange(Number(e.target.value))} />
+      <input type="range" min={min} max={max} step={step} value={value} className="accent-[#b9a0ff]" onChange={(e) => onChange(Number(e.target.value))} />
       <output className="text-right tabular-nums text-white/55">{show(value)}</output>
     </label>
   );
@@ -70,7 +70,7 @@ export function Music({ d, set, meta }: SectionProps<"music">) {
         </div>
         <div className="relative rounded-xl border border-white/10 bg-white/[0.02] px-3 pb-2 pt-4">
           <svg aria-hidden viewBox="0 0 150 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-3 top-9 h-[120px] w-[calc(100%-1.5rem)]">
-            <polyline points={points} fill="none" stroke="#c7a9c7" strokeOpacity="0.55" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <polyline points={points} fill="none" stroke="#b9a0ff" strokeOpacity="0.55" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
           </svg>
           <div className="flex justify-between gap-1">
             {d.eq.map((g, i) => (
@@ -83,7 +83,7 @@ export function Music({ d, set, meta }: SectionProps<"music">) {
                   step={0.01}
                   value={g}
                   aria-label={`${d.bands[i]} Hz`}
-                  className="h-[120px] accent-[#c7a9c7] [direction:rtl] [writing-mode:vertical-lr]"
+                  className="h-[120px] accent-[#b9a0ff] [direction:rtl] [writing-mode:vertical-lr]"
                   onChange={(e) => set({ ...d, eq: d.eq.map((x, j) => (j === i ? Number(e.target.value) : x)) })}
                 />
                 <span className="text-[11px] text-white/45">{d.bands[i]}</span>
@@ -175,7 +175,7 @@ export function Vip({ d, set }: { d: AllSettings["vip"]; set: (n: AllSettings["v
   return (
     <>
       {d.active ? (
-        <div className="rounded-2xl border border-[#c7a9c7]/40 bg-[#c7a9c7]/[0.07] p-5">
+        <div className="rounded-2xl border border-[#b9a0ff]/40 bg-[#b9a0ff]/[0.07] p-5">
           <h3 className="flex items-center gap-2 text-base font-semibold"><VipBadge /> {d.tier ?? "VIP"} is on for this server</h3>
           <p className="mt-1 text-sm text-white/60">{d.until ? `Until ${new Date(d.until * 1000).toLocaleDateString()}.` : "With no end date."}</p>
         </div>

@@ -12,11 +12,11 @@ export function CookieSettings() {
         <h2 className="text-lg font-semibold">Essential cookies</h2>
         <p className="mt-1 text-sm text-white/55">Always on. They keep the site safe and let you sign in. There is nothing to switch off, because Risk sets no other cookies.</p>
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-[10rem_1fr]">
-          <dt className="font-mono text-[#e7cfe7]">risk_session</dt>
+          <dt className="font-mono text-[#d6c9ff]">risk_session</dt>
           <dd className="text-white/65">Set only if you sign in to the dashboard. It keeps you signed in and expires on its own.</dd>
-          <dt className="font-mono text-[#e7cfe7]">risk_oauth</dt>
+          <dt className="font-mono text-[#d6c9ff]">risk_oauth</dt>
           <dd className="text-white/65">A short-lived cookie used during sign-in with Discord, to check the sign-in came from you.</dd>
-          <dt className="font-mono text-[#e7cfe7]">Security check</dt>
+          <dt className="font-mono text-[#d6c9ff]">Security check</dt>
           <dd className="text-white/65">If the site asks you to pass a Cloudflare check, Cloudflare stores a cookie to remember that you passed.</dd>
         </dl>
       </div>

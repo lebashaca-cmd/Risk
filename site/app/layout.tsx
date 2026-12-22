@@ -1,3 +1,4 @@
+import Script from "next/script";
 import "@/app/globals.css";
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
@@ -51,7 +52,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body suppressHydrationWarning className={`${poppins.variable} min-h-screen antialiased bg-[#0a0909] text-white`}>
+      <body suppressHydrationWarning className={`${poppins.variable} min-h-screen antialiased bg-[#0b0a10] text-white`}>
+        <Script src="https://checkout.shoppex.io/embed/embed.iife.js" strategy="afterInteractive" />
         <SmoothScroll />
         <Navbar />
         {children}

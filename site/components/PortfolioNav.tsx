@@ -109,8 +109,8 @@ export default function PortfolioNav() {
           white-space: nowrap;
         }
         .topnav-link:hover {
-          color: #F67EF4;
-          background: rgba(246,126,244,0.1);
+          color: #9d7bff;
+          background: rgba(157,123,255,0.1);
         }
         .topnav-ico {
           display: flex;

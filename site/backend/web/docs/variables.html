@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variables · Risk docs</title>
+<meta name="description" content="Variables are placeholders you type inside a message. Risk swaps each one for the real value when the message is sent. They work in welcome and leave messages, level-up messages, auto-replies, custom ">
+<meta property="og:site_name" content="Risk docs">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Variables · Risk docs">
+<meta property="og:description" content="Variables are placeholders you type inside a message. Risk swaps each one for the real value when the message is sent. They work in welcome and leave messages, level-up messages, auto-replies, custom ">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#131314">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+<script type="module" src="/assets/js/consent.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="./">Risk <span>docs</span></a>
+  <div class="search" role="search">
+    <label class="sr" for="q">Search the docs</label>
+    <input id="q" type="search" placeholder="Search commands, guides and variables" autocomplete="off" data-search-input>
+    <ul class="results" data-search-results hidden></ul>
+  </div>
+  <button class="menu-toggle" type="button" data-menu aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="back" href="/" data-home>Back to Risk</a>
+</header>
+<div class="shell">
+  <aside class="side" id="side" data-side><div class="nav-group"><p class="nav-title">Start here</p><ul><li><a href="./">Risk documentation</a></li><li><a href="getting-started">Getting started</a></li><li><a href="dashboard">The dashboard</a></li></ul></div><div class="nav-group"><p class="nav-title">Features</p><ul><li><a href="moderation">Moderation and auto-mod</a></li><li><a href="levels">Levels and XP</a></li><li><a href="economy">Economy and games</a></li><li><a href="tickets">Tickets</a></li><li><a href="logs">Server logs</a></li><li><a href="community">Community tools</a></li><li><a href="welcome">Welcome and leave</a></li><li><a href="streams">Stream alerts</a></li><li><a href="utility">Utility, fun and lookups</a></li></ul></div><div class="nav-group"><p class="nav-title">Customising</p><ul><li><a href="messages">Message templates</a></li><li><a href="variables" aria-current="page">Variables</a></li><li><a href="command-rules">Command rules</a></li></ul></div><div class="nav-group"><p class="nav-title">VIP</p><ul><li><a href="vip">VIP plans</a></li><li><a href="vip-commands">VIP commands</a></li></ul></div><div class="nav-group"><p class="nav-title">Reference</p><ul><li><a href="commands">All commands</a></li><li><a href="permissions">Permissions</a></li><li><a href="faq">Troubleshooting</a></li></ul></div><div class="nav-group"><p class="nav-title">Command reference</p><ul><li><a href="commands-info">Info</a></li><li><a href="commands-moderation">Moderation</a></li><li><a href="commands-utility">Utility</a></li><li><a href="commands-fun">Fun</a></li><li><a href="commands-economy">Economy</a></li><li><a href="commands-levels">Levels</a></li><li><a href="commands-community">Community</a></li><li><a href="commands-tickets">Tickets</a></li><li><a href="commands-server-logs">Server logs</a></li><li><a href="commands-welcome">Welcome</a></li><li><a href="commands-lookups">Lookups</a></li><li><a href="commands-ai">AI</a></li><li><a href="commands-music">Music</a></li><li><a href="commands-vip">VIP</a></li><li><a href="commands-antinuke">Antinuke</a></li><li><a href="commands-lookup-plus">Lookup Plus</a></li><li><a href="commands-music-panel">Music Panel</a></li><li><a href="commands-vip-keys">Vip Keys</a></li></ul></div></aside>
+  <main id="content" tabindex="-1">
+    <article>
+      <h1>Variables</h1>
+      <p>Variables are placeholders you type inside a message. Risk swaps each one for the real value when the message is sent. They work in welcome and leave messages, level-up messages, auto-replies, custom commands and more. The <a href="messages">message templates</a> page explains where each one works.</p>
+<p>There are 112 variables. Type <code>!variables</code> in Discord for the same list, <code>!variables Server</code> for one group, and <code>!testvars &lt;message&gt;</code> to see a message with the values filled in.</p>
+<h2 id="how-to-use-them">How to use them<a class="anchor" href="#how-to-use-them" aria-label="Link to this section">#</a></h2>
+<ul><li>Wrap the name in curly braces: <code>{server}</code>.</li><li>They are not case sensitive.</li><li>An unknown variable is left as typed.</li><li>Variables with a colon take a value after it: <code>{random:1-100}</code> and <code>{choose:red|green|blue}</code>.</li><li>Times marked &quot;shown in each reader&#x27;s own time zone&quot; use Discord&#x27;s time display, so everyone sees their own local time.</li></ul>
+<h3 id="var-member">Member<a class="anchor" href="#var-member" aria-label="Link to this group">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>What it does</th><th>Looks like</th></tr></thead><tbody>
+<tr><td><code>{user}</code></td><td>Mentions the member in a normal message, and shows their bold name inside an {embed}.</td><td>@Sam</td></tr>
+<tr><td><code>{name}</code></td><td>The member&#x27;s display name, without a mention.</td><td>Sam</td></tr>
+<tr><td><code>{username}</code></td><td>The member&#x27;s account name, not their server nickname.</td><td>sam</td></tr>
+<tr><td><code>{user.id}</code></td><td>The member&#x27;s Discord ID.</td><td>123456789012345678</td></tr>
+<tr><td><code>{user.mention}</code></td><td>Always a mention, even inside an embed.</td><td>@Sam</td></tr>
+<tr><td><code>{user.avatar}</code></td><td>A link to the member&#x27;s profile picture.</td><td>https://cdn.discordapp.com/…</td></tr>
+<tr><td><code>{user.created}</code></td><td>The date the account was made, shown in each reader&#x27;s own time zone.</td><td>March 4, 2021</td></tr>
+<tr><td><code>{user.age}</code></td><td>How old the account is.</td><td>3 years</td></tr>
+<tr><td><code>{user.joined}</code></td><td>The date the member joined this server.</td><td>June 1, 2026</td></tr>
+<tr><td><code>{user.toprole}</code></td><td>The name of the member&#x27;s highest role.</td><td>Moderator</td></tr>
+<tr><td><code>{user.rolecount}</code></td><td>How many roles the member has.</td><td>4</td></tr>
+<tr><td><code>{ordinal}</code></td><td>The member&#x27;s join position with its ending: 1st, 2nd, 3rd...</td><td>1,204th</td></tr>
+<tr><td><code>{position}</code></td><td>The member&#x27;s join position as a plain number.</td><td>1204</td></tr>
+<tr><td><code>{user.nick}</code></td><td>The member&#x27;s server nickname, or their account name if they have none.</td><td>Sammy</td></tr>
+<tr><td><code>{user.tag}</code></td><td>The account name with an @ in front, safe to show without pinging.</td><td>@sam</td></tr>
+<tr><td><code>{user.color}</code></td><td>The color of the member&#x27;s name as a hex code.</td><td>#e91e63</td></tr>
+<tr><td><code>{user.isbot}</code></td><td>yes or no: is the member a bot.</td><td>no</td></tr>
+<tr><td><code>{user.boosting}</code></td><td>yes or no: is the member boosting the server.</td><td>yes</td></tr>
+<tr><td><code>{user.joinedago}</code></td><td>How long ago the member joined this server.</td><td>4 months</td></tr>
+<tr><td><code>{user.roles}</code></td><td>The names of the member&#x27;s roles, up to 15.</td><td>Member, Gamer</td></tr>
+<tr><td><code>{user.permissions}</code></td><td>yes or no: does the member have the Administrator permission.</td><td>no</td></tr>
+</tbody></table></div>
+<h3 id="var-server">Server<a class="anchor" href="#var-server" aria-label="Link to this group">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>What it does</th><th>Looks like</th></tr></thead><tbody>
+<tr><td><code>{server}</code></td><td>The server&#x27;s name.</td><td>Risk HQ</td></tr>
+<tr><td><code>{server.id}</code></td><td>The server&#x27;s ID.</td><td>987654321098765432</td></tr>
+<tr><td><code>{server.owner}</code></td><td>The server owner&#x27;s display name.</td><td>Alex</td></tr>
+<tr><td><code>{server.members}</code></td><td>How many members the server has, bots included.</td><td>1,204</td></tr>
+<tr><td><code>{server.humans}</code></td><td>How many members are people, not bots.</td><td>1,190</td></tr>
+<tr><td><code>{server.bots}</code></td><td>How many members are bots.</td><td>14</td></tr>
+<tr><td><code>{server.channels}</code></td><td>How many channels the server has.</td><td>32</td></tr>
+<tr><td><code>{server.roles}</code></td><td>How many roles the server has.</td><td>18</td></tr>
+<tr><td><code>{server.boosts}</code></td><td>How many boosts the server has.</td><td>9</td></tr>
+<tr><td><code>{server.boostlevel}</code></td><td>The server&#x27;s boost level, 0 to 3.</td><td>2</td></tr>
+<tr><td><code>{server.created}</code></td><td>The date the server was made.</td><td>January 9, 2020</td></tr>
+<tr><td><code>{server.icon}</code></td><td>A link to the server&#x27;s icon.</td><td>https://cdn.discordapp.com/…</td></tr>
+<tr><td><code>{server.description}</code></td><td>The server&#x27;s community description.</td><td>A friendly place to chat</td></tr>
+<tr><td><code>{server.emojis}</code></td><td>How many custom emojis the server has.</td><td>25</td></tr>
+<tr><td><code>{server.textchannels}</code></td><td>How many text channels the server has.</td><td>20</td></tr>
+<tr><td><code>{server.voicechannels}</code></td><td>How many voice channels the server has.</td><td>6</td></tr>
+<tr><td><code>{server.categories}</code></td><td>How many channel categories the server has.</td><td>5</td></tr>
+<tr><td><code>{server.banner}</code></td><td>A link to the server&#x27;s banner.</td><td>https://cdn.discordapp.com/…</td></tr>
+<tr><td><code>{server.verification}</code></td><td>The server&#x27;s verification level.</td><td>medium</td></tr>
+<tr><td><code>{server.locale}</code></td><td>The server&#x27;s preferred language.</td><td>en-US</td></tr>
+<tr><td><code>{server.age}</code></td><td>How old the server is.</td><td>2 years</td></tr>
+<tr><td><code>{server.humanratio}</code></td><td>What percent of the members are people rather than bots.</td><td>99%</td></tr>
+</tbody></table></div>
+<h3 id="var-layout">Layout<a class="anchor" href="#var-layout" aria-label="Link to this group">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>What it does</th><th>Looks like</th></tr></thead><tbody>
+<tr><td><code>{embed}</code></td><td>Put it at the very start and very end of a message to send the whole message as an embed.</td><td>{embed}Hello!{embed}</td></tr>
+<tr><td><code>{newline}</code></td><td>A line break. Useful in places that only take one line, like the dashboard&#x27;s text boxes.</td><td>(a new line)</td></tr>
+</tbody></table></div>
+<h3 id="var-channel">Channel<a class="anchor" href="#var-channel" aria-label="Link to this group">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>What it does</th><th>Looks like</th></tr></thead><tbody>
+<tr><td><code>{channel}</code></td><td>The name of the channel the message is sent in.</td><td>general</td></tr>
+<tr><td><code>{channel.mention}</code></td><td>A clickable link to the channel.</td><td>#general</td></tr>
+<tr><td><code>{bot}</code></td><td>The bot&#x27;s name.</td><td>Risk</td></tr>
+<tr><td><code>{channel.id}</code></td><td>The channel&#x27;s ID.</td><td>123456789012345678</td></tr>
+<tr><td><code>{channel.topic}</code></td><td>The channel&#x27;s topic.</td><td>Chat about anything</td></tr>
+<tr><td><code>{channel.category}</code></td><td>The name of the category the channel is in.</td><td>Text channels</td></tr>
+<tr><td><code>{channel.slowmode}</code></td><td>The channel&#x27;s slowmode in seconds.</td><td>5</td></tr>
+<tr><td><code>{channel.created}</code></td><td>The date the channel was made.</td><td>May 2, 2025</td></tr>
+<tr><td><code>{channel.nsfw}</code></td><td>yes or no: is the channel age-restricted.</td><td>no</td></tr>
+</tbody></table></div>
+<h3 id="var-time">Time<a class="anchor" href="#var-time" aria-label="Link to this group">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>What it does</th><th>Looks like</th></tr></thead><tbody>
+<tr><td><code>{date}</code></td><td>Today&#x27;s date in UTC.</td><td>8 November 2026</td></tr>
+<tr><td><code>{time}</code></td><td>The current time in UTC.</td><td>14:05 UTC</td></tr>
+<tr><td><code>{day}</code></td><td>The day of the week in UTC.</td><td>Sunday</td></tr>
+<tr><td><code>{month}</code></td><td>The month name in UTC.</td><td>November</td></tr>
+<tr><td><code>{year}</code></td><td>The year in UTC.</td><td>2026</td></tr>
+<tr><td><code>{timestamp}</code></td><td>The current Unix timestamp, in seconds.</td><td>1794233100</td></tr>
+<tr><td><code>{now}</code></td><td>The current date and time, shown in each reader&#x27;s own time zone.</td><td>November 8, 2026 2:05 PM</td></tr>
+<tr><td><code>{now.relative}</code></td><td>&#x27;just now&#x27; that keeps counting for readers. Best for a message that stays on screen.</td><td>a few seconds ago</td></tr>
+<tr><td><code>{hour}</code></td><td>The hour in UTC, 24-hour clock.</td><td>14</td></tr>
+<tr><td><code>{minute}</code></td><td>The minute in UTC.</td><td>05</td></tr>
+<tr><td><code>{date.iso}</code></td><td>Today&#x27;s date as year-month-day, in UTC.</td><td>2026-11-08</td></tr>
+<tr><td><code>{time.12}</code></td><td>The time in UTC on a 12-hour clock.</td><td>2:05 PM</td></tr>
+<tr><td><code>{until:2026-12-25}</code></td><td>Whole days left until a date (year-month-day). 0 once it has passed.</td><td>47</td></tr>
+<tr><td><code>{since:2026-01-01}</code></td><td>Whole days since a date (year-month-day).</td><td>311</td></tr>
+</tbody></table></div>
+<h3 id="var-random">Random<a class="anchor" href="#var-random" aria-label="Link to this group">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>What it does</th><th>Looks like</th></tr></thead><tbody>
+<tr><td><code>{random:1-100}</code></td><td>A random whole number between the two you give. Use any range, such as {random:1-6}.</td><td>42</td></tr>
+<tr><td><code>{choose:a|b|c}</code></td><td>One of your options, picked at random. Separate them with |.</td><td>b</td></tr>
+<tr><td><code>{coin}</code></td><td>Heads or tails.</td><td>Heads</td></tr>
+<tr><td><code>{dice}</code></td><td>A six-sided dice roll.</td><td>4</td></tr>
+<tr><td><code>{percent:50}</code></td><td>Shows yes about that many percent of the time, otherwise no.</td><td>yes</td></tr>
+<tr><td><code>{eightball}</code></td><td>A magic 8-ball answer.</td><td>Signs point to yes.</td></tr>
+<tr><td><code>{rps}</code></td><td>rock, paper or scissors.</td><td>paper</td></tr>
+<tr><td><code>{color}</code></td><td>A random color as a hex code.</td><td>#4caf50</td></tr>
+<tr><td><code>{uuid}</code></td><td>A short random code, handy for tickets and giveaways.</td><td>a3f9c2</td></tr>
+</tbody></table></div>
+<h3 id="var-emoji">Emoji<a class="anchor" href="#var-emoji" aria-label="Link to this group">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>What it does</th><th>Looks like</th></tr></thead><tbody>
+<tr><td><code>{check}</code></td><td>The check emoji.</td><td>✅</td></tr>
+<tr><td><code>{cross}</code></td><td>The cross emoji.</td><td>❌</td></tr>
+<tr><td><code>{star}</code></td><td>The star emoji.</td><td>⭐</td></tr>
+<tr><td><code>{party}</code></td><td>The party emoji.</td><td>🎉</td></tr>
+<tr><td><code>{wave}</code></td><td>The wave emoji.</td><td>👋</td></tr>
+<tr><td><code>{heart}</code></td><td>The heart emoji.</td><td>❤️</td></tr>
+<tr><td><code>{fire}</code></td><td>The fire emoji.</td><td>🔥</td></tr>
+<tr><td><code>{crown}</code></td><td>The crown emoji.</td><td>👑</td></tr>
+<tr><td><code>{sparkles}</code></td><td>The sparkles emoji.</td><td>✨</td></tr>
+</tbody></table></div>
+<h3 id="var-text">Text<a class="anchor" href="#var-text" aria-label="Link to this group">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>What it does</th><th>Looks like</th></tr></thead><tbody>
+<tr><td><code>{upper:text}</code></td><td>Your text in CAPITAL letters. You can put another variable inside.</td><td>HELLO</td></tr>
+<tr><td><code>{lower:text}</code></td><td>Your text in small letters.</td><td>hello</td></tr>
+<tr><td><code>{title:text}</code></td><td>Your text with each Word Capitalised.</td><td>Hello World</td></tr>
+<tr><td><code>{len:text}</code></td><td>How many characters your text has.</td><td>5</td></tr>
+<tr><td><code>{reverse:text}</code></td><td>Your text backwards.</td><td>olleh</td></tr>
+<tr><td><code>{math:2+2*3}</code></td><td>Does the sum. Use + - * / % ** and brackets.</td><td>8</td></tr>
+</tbody></table></div>
+<h3 id="var-custom-commands">Custom commands<a class="anchor" href="#var-custom-commands" aria-label="Link to this group">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>What it does</th><th>Looks like</th></tr></thead><tbody>
+<tr><td><code>{args}</code></td><td>Everything typed after the command name.</td><td>hello there</td></tr>
+<tr><td><code>{arg1}</code></td><td>The first word typed after the command. {arg2} to {arg9} work too.</td><td>hello</td></tr>
+<tr><td><code>{argcount}</code></td><td>How many words were typed after the command.</td><td>2</td></tr>
+<tr><td><code>{target}</code></td><td>The first member mentioned (or the first word, if it is a member&#x27;s name or ID). Mentions them.</td><td>@Alex</td></tr>
+<tr><td><code>{target.name}</code></td><td>The target&#x27;s display name, without a mention.</td><td>Alex</td></tr>
+<tr><td><code>{target.id}</code></td><td>The target&#x27;s ID.</td><td>123456789012345678</td></tr>
+<tr><td><code>{target.avatar}</code></td><td>A link to the target&#x27;s profile picture.</td><td>https://cdn.discordapp.com/…</td></tr>
+<tr><td><code>{command}</code></td><td>The name of the custom command being run.</td><td>rules</td></tr>
+<tr><td><code>{uses}</code></td><td>How many times this custom command has been run, including now.</td><td>12</td></tr>
+<tr><td><code>{message.id}</code></td><td>The ID of the message that ran the command.</td><td>123456789012345678</td></tr>
+<tr><td><code>{message.link}</code></td><td>A link to the message that ran the command.</td><td>https://discord.com/channels/…</td></tr>
+<tr><td><code>{var:name}</code></td><td>A value saved by a Set variable action. Empty if nothing is saved yet.</td><td>blue</td></tr>
+<tr><td><code>{counter:name}</code></td><td>A number saved by an Add to counter action. 0 if nothing is saved yet.</td><td>3</td></tr>
+<tr><td><code>{created.role}</code></td><td>The role a Create role action just made, as a mention.</td><td>@Event</td></tr>
+<tr><td><code>{created.channel}</code></td><td>The channel a Create channel action just made, as a link.</td><td>#event</td></tr>
+<tr><td><code>{invite}</code></td><td>The link a Create invite action just made.</td><td>https://discord.gg/…</td></tr>
+</tbody></table></div>
+<h3 id="var-levels">Levels<a class="anchor" href="#var-levels" aria-label="Link to this group">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>What it does</th><th>Looks like</th></tr></thead><tbody>
+<tr><td><code>{level}</code></td><td>The level the member just reached. Level-up messages only.</td><td>7</td></tr>
+<tr><td><code>{xp}</code></td><td>The member&#x27;s total XP. Level-up messages only.</td><td>1,540</td></tr>
+<tr><td><code>{nextlevel}</code></td><td>The next level to reach. Level-up messages only.</td><td>8</td></tr>
+<tr><td><code>{messages}</code></td><td>How many messages the member has sent. Level-up messages only.</td><td>412</td></tr>
+</tbody></table></div>
+    </article>
+    <nav class="pager" aria-label="Previous and next page"><a href="messages"><span>Previous</span>Message templates</a><a class="next" href="command-rules"><span>Next</span>Command rules</a></nav>
+  </main>
+  <nav class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li class="l2"><a href="#how-to-use-them">How to use them</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <p>Risk documentation. Spotted something wrong or missing? Tell us in the support server.</p>
+  <p>&copy; 2026 Risk. <a href="/privacy" data-main>Privacy</a> &middot; <a href="/terms" data-main>Terms</a> &middot; <a href="/accessibility" data-main>Accessibility</a> &middot; <a href="/data-deletion" data-main>Delete my data</a> &middot; <button type="button" data-consent-open>Cookie settings</button></p>
+</footer>
+</body>
+</html>

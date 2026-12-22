@@ -57,7 +57,7 @@ function SearchBox() {
         onChange={(e) => { setQ(e.target.value); setOpen(true); }}
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
-        className="w-full rounded-xl border border-white/10 bg-white/[0.03] py-2.5 pl-9 pr-8 text-sm placeholder:text-white/35 focus:border-[#c7a9c7]/60 focus:outline-none"
+        className="w-full rounded-xl border border-white/10 bg-white/[0.03] py-2.5 pl-9 pr-8 text-sm placeholder:text-white/35 focus:border-[#b9a0ff]/60 focus:outline-none"
       />
       <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-white/10 px-1.5 text-[11px] text-white/35">/</kbd>
       {open && q.trim() && (

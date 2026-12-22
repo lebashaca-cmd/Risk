@@ -81,7 +81,7 @@ function AccountBar({ me }: { me: MePayload }) {
     <section aria-label="Your account" className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]">
       <div className="h-24 bg-white/10 bg-cover bg-center" style={user.banner ? { backgroundImage: `url("${user.banner}")` } : user.accent ? { backgroundColor: user.accent } : undefined} />
       <div className="flex flex-wrap items-center gap-4 px-5 pb-4">
-        <div className="-mt-8 rounded-2xl border-4 border-[#0a0909]"><Avatar url={user.avatar} name={user.name} size={72} /></div>
+        <div className="-mt-8 rounded-2xl border-4 border-[#0b0a10]"><Avatar url={user.avatar} name={user.name} size={72} /></div>
         <div className="min-w-0 flex-1 pt-2">
           <h2 className="truncate text-lg font-semibold">{user.name}</h2>
           <p className="text-sm text-white/45">{[user.username && user.username !== user.name ? `@${user.username}` : "", user.created ? `On Discord since ${dateOf(user.created)}` : ""].filter(Boolean).join("  ·  ")}</p>
@@ -97,7 +97,7 @@ function AccountBar({ me }: { me: MePayload }) {
           {a && (
             <>
               <p className="flex justify-between text-sm"><strong>Level {a.level.toLocaleString()}</strong><span className="text-white/45">{a.progress.toLocaleString()} / {a.needed.toLocaleString()} XP to level {(a.level + 1).toLocaleString()}</span></p>
-              <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Progress to the next level" className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#c7a9c7]" style={{ width: `${pct}%` }} /></div>
+              <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Progress to the next level" className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#b9a0ff]" style={{ width: `${pct}%` }} /></div>
             </>
           )}
         </div>
@@ -106,7 +106,7 @@ function AccountBar({ me }: { me: MePayload }) {
       {items.length > 0 && (
         <dl className="grid grid-cols-2 gap-px border-t border-white/10 bg-white/10 sm:grid-cols-4">
           {items.map(([l, v]) => (
-            <div key={l} className="bg-[#0a0909] px-4 py-3"><dt className="text-xs text-white/40">{l}</dt><dd className="font-medium">{v}</dd></div>
+            <div key={l} className="bg-[#0b0a10] px-4 py-3"><dt className="text-xs text-white/40">{l}</dt><dd className="font-medium">{v}</dd></div>
           ))}
         </dl>
       )}
@@ -125,7 +125,7 @@ function ServerCard({ g }: { g: DashGuildCard }) {
     </>
   );
   const cls = "flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-4 transition-colors";
-  if (g.botPresent === true) return <Link href={`/dashboard/${g.id}`} className={cn(cls, "hover:border-[#c7a9c7]/50 hover:bg-white/[0.05]")}>{body}<span className="text-sm text-[#c7a9c7]">Open settings</span></Link>;
+  if (g.botPresent === true) return <Link href={`/dashboard/${g.id}`} className={cn(cls, "hover:border-[#b9a0ff]/50 hover:bg-white/[0.05]")}>{body}<span className="text-sm text-[#b9a0ff]">Open settings</span></Link>;
   if (g.invite) return <a href={g.invite} rel="noopener" className={cn(cls, "hover:bg-white/[0.05]")}>{body}<span className="text-sm text-white/70">Add Risk</span></a>;
   return <div className={cn(cls, "opacity-60")}>{body}</div>;
 }
