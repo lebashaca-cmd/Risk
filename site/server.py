@@ -18,7 +18,9 @@ PORT = os.environ.get("PORT") or os.environ.get("SERVER_PORT") or "8080"
 def main():
     npx = shutil.which("npx")
     if (ROOT / ".next").is_dir() and npx:
-        backend = subprocess.Popen([sys.executable, str(BACKEND)], env={**os.environ, "PORT": "8788"})
+        # The Next site and the dashboard share one address, so the old split-host redirects must stay off.
+        env = {k: v for k, v in os.environ.items() if k not in ("DASHBOARD_HOST", "SITE_HOST", "DOCS_HOST")}
+        backend = subprocess.Popen([sys.executable, str(BACKEND)], env={**env, "PORT": "8788"})
         try:
             code = subprocess.call([npx, "next", "start", "-p", PORT], cwd=ROOT)
         finally:
