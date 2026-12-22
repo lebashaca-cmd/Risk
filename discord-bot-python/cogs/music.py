@@ -14,6 +14,7 @@ import random
 import re
 import time
 
+import aiohttp
 import discord
 from discord.ext import commands
 
@@ -346,8 +347,28 @@ class Music(commands.Cog, name="Music"):
             print(f"[music] Lavalink node error: {type(original).__name__}: {original}")
             await ctx.send("I lost my connection to the music server. Try that again in a moment - if it keeps happening, the Lavalink server needs a restart.", allowed_mentions=NO_MENTIONS)
             return
+        if isinstance(original, (aiohttp.ClientError, asyncio.TimeoutError, TimeoutError)):
+            # the Lavalink server didn't answer in time (offline, overloaded, or a busy public one)
+            print(f"[music] Lavalink didn't answer: {type(original).__name__}: {str(original)[:120]}")
+            await self.leave_stuck(ctx)
+            await ctx.send("The music server isn't answering right now, so I couldn't start that. Try again in a minute. If it keeps happening, the owner can switch servers with `scmd lavalink`.", allowed_mentions=NO_MENTIONS)
+            return
         if not await explain_error(ctx, error):
             raise error
+
+    async def leave_stuck(self, ctx):
+        """After a timeout the voice connection is half-made: drop it so the next try starts clean."""
+        try:
+            player = ctx.guild.voice_client
+            if player is not None:
+                try:
+                    await player.destroy()
+                except Exception:
+                    pass
+                if ctx.guild.voice_client is not None:
+                    await ctx.guild.voice_client.disconnect(force=True)
+        except Exception:
+            pass
 
     # ------------------------------------------------------------------ helpers
     def settings_for(self, guild_id):
