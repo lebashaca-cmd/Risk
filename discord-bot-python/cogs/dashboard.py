@@ -202,6 +202,7 @@ class Dashboard(commands.Cog):
         data = self.store.data.setdefault(str(guild_id), {})
         data.setdefault("prefix", None)
         data.setdefault("disabled_commands", [])
+        data.setdefault("all_disabled", False)
         data.setdefault("ignored_channels", [])
         data.setdefault("rules", {})
         data.setdefault("basics", dict(BASICS))
@@ -233,6 +234,8 @@ class Dashboard(commands.Cog):
         staff = bool(perms and (perms.administrator or perms.manage_guild))
         if staff:
             return True
+        if config.get("all_disabled"):
+            raise ModError("Commands are turned off in this server. Staff can turn them back on with `,enable`.")
         if root.name in config.get("disabled_commands", []):
             raise ModError(f"`{root.name}` is turned off in this server.")
         basics = {**BASICS, **config.get("basics", {})}
@@ -432,6 +435,32 @@ class Dashboard(commands.Cog):
         if section == "logs" and not LOG_CATEGORIES:
             return "log_tools.py on the bot host is out of date. Upload the latest bot files and restart the bot."
         return None
+
+    @commands.command(name="disable", aliases=["disablecommands", "commandsoff"])
+    @commands.guild_only()
+    @commands.has_permissions(manage_guild=True)
+    async def disable_all(self, ctx):
+        """Turns off every command for regular members in this server. Staff can still use them. Undo with ,enable."""
+        config = self.cfg(ctx.guild.id)
+        if config["all_disabled"]:
+            await ctx.reply("Commands are already turned off here. Use `,enable` to turn them back on.", mention_author=False)
+            return
+        config["all_disabled"] = True
+        self.store.save()
+        await ctx.reply("All commands are now turned off for members in this server. People with Manage Server can still use them. Use `,enable` to turn them back on.", mention_author=False)
+
+    @commands.command(name="enable", aliases=["enablecommands", "commandson"])
+    @commands.guild_only()
+    @commands.has_permissions(manage_guild=True)
+    async def enable_all(self, ctx):
+        """Turns commands back on after ,disable."""
+        config = self.cfg(ctx.guild.id)
+        if not config["all_disabled"]:
+            await ctx.reply("Commands are already on in this server.", mention_author=False)
+            return
+        config["all_disabled"] = False
+        self.store.save()
+        await ctx.reply("Commands are back on for everyone.", mention_author=False)
 
     # Sections: each pair reads the current settings and applies a validated update.
     def read_general(self, guild):
