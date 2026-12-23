@@ -232,10 +232,14 @@ class Dashboard(commands.Cog):
         root = ctx.command.root_parent or ctx.command
         perms = getattr(ctx.author, "guild_permissions", None)
         staff = bool(perms and (perms.administrator or perms.manage_guild))
+        if config.get("all_disabled") == "quiet":
+            # Quiet mode: every command is dead for every role and nothing is ever sent back. Only the
+            # on/off switch still works for staff, so the server can be turned back on.
+            if staff and root.name in ("enable", "disable"):
+                return True
+            raise Silent()
         if staff:
             return True
-        if config.get("all_disabled") == "quiet":
-            raise Silent()
         if config.get("all_disabled"):
             raise ModError("Commands are turned off in this server. Staff can turn them back on with `,enable`.")
         if root.name in config.get("disabled_commands", []):
@@ -442,7 +446,7 @@ class Dashboard(commands.Cog):
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
     async def disable_all(self, ctx, mode: str = None):
-        """Turns off every command for regular members in this server. Staff can still use them. Add quiet to send no messages at all, even to staff. Undo with ,enable."""
+        """Turns off every command for regular members in this server. Staff can still use them. Add quiet to turn off every command for every role (staff too) with no replies at all; only ,enable still works. Undo with ,enable."""
         quiet = (mode or "").lower() in ("quiet", "silent", "q")
         if mode and not quiet:
             await ctx.reply("Use `,disable` or `,disable quiet`.", mention_author=False)
