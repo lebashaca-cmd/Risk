@@ -20,7 +20,7 @@ export const FALLBACK_PROFILE: BotProfile = {
   id: null,
   name: "Risk",
   username: "risk",
-  avatar: "/Risk.gif",
+  avatar: "/logo.jpg",
   banner: null,
   created: null,
   commands: null,

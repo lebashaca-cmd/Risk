@@ -28,7 +28,7 @@ export const metadata: Metadata = {
       "Music, moderation, tickets, levels, welcome messages and more in one Discord bot. Start a command with !, ? or , whichever you like.",
     url: "https://risk-site.xyz",
     siteName: "Risk",
-    images: [{ url: "/Risk.gif", width: 512, height: 512, alt: "Risk" }],
+    images: [{ url: "/logo.jpg", width: 512, height: 512, alt: "Risk" }],
     type: "website",
   },
   twitter: {
@@ -36,12 +36,12 @@ export const metadata: Metadata = {
     title: "Risk",
     description:
       "Music, moderation, tickets, levels, welcome messages and more in one Discord bot. Start a command with !, ? or , whichever you like.",
-    images: ["/Risk.gif"],
+    images: ["/logo.jpg"],
   },
   icons: {
-    icon: "/Risk.gif",
-    shortcut: "/Risk.gif",
-    apple: "/Risk.gif",
+    icon: "/logo.jpg",
+    shortcut: "/logo.jpg",
+    apple: "/logo.jpg",
   },
 };
 
