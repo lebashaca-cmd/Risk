@@ -442,7 +442,7 @@ class Dashboard(commands.Cog):
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
     async def disable_all(self, ctx, mode: str = None):
-        """Turns off every command for regular members in this server. Staff can still use them. Add quiet to send no replies at all. Undo with ,enable."""
+        """Turns off every command for regular members in this server. Staff can still use them. Add quiet to send no messages at all, even to staff. Undo with ,enable."""
         quiet = (mode or "").lower() in ("quiet", "silent", "q")
         if mode and not quiet:
             await ctx.reply("Use `,disable` or `,disable quiet`.", mention_author=False)
@@ -451,12 +451,7 @@ class Dashboard(commands.Cog):
         config["all_disabled"] = "quiet" if quiet else True
         self.store.save()
         if quiet:
-            # Quiet means no messages: a reaction confirms it instead.
-            try:
-                await ctx.message.add_reaction("\u2705")
-            except discord.HTTPException:
-                pass
-            return
+            return  # quiet means nothing is sent, not even to staff
         await ctx.reply("All commands are now turned off for members in this server. People with Manage Server can still use them. Use `,enable` to turn them back on, or `,disable quiet` to stop replying to members.", mention_author=False)
 
     @commands.command(name="enable", aliases=["enablecommands", "commandson"])
@@ -465,12 +460,12 @@ class Dashboard(commands.Cog):
     async def enable_all(self, ctx):
         """Turns commands back on after ,disable."""
         config = self.cfg(ctx.guild.id)
-        if not config["all_disabled"]:
-            await ctx.reply("Commands are already on in this server.", mention_author=False)
-            return
+        was = config["all_disabled"]
         config["all_disabled"] = False
         self.store.save()
-        await ctx.reply("Commands are back on for everyone.", mention_author=False)
+        if was == "quiet":
+            return  # turned off quietly, so it comes back on quietly too
+        await ctx.reply("Commands are back on for everyone." if was else "Commands are already on in this server.", mention_author=False)
 
     # Sections: each pair reads the current settings and applies a validated update.
     def read_general(self, guild):
