@@ -48,7 +48,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-12 pb-12 md:grid-cols-2 md:gap-8 lg:grid-cols-4 lg:gap-16">
           <div className="flex flex-col space-y-4 md:col-span-2 lg:col-span-2">
             <div className="flex items-center space-x-2">
-              <img src={profile.avatar} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover ring-1 ring-white/10" />
+              <img src="/logo.jpg" alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover ring-1 ring-white/10" />
               <span className="text-3xl font-bold text-white">{profile.name}</span>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-white/40">

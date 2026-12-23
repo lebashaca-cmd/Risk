@@ -240,7 +240,7 @@ export function WhatRiskPosts() {
           <div className="mt-6 rounded-xl border border-white/[0.06] bg-black/40 p-4">
             <div className="flex items-center gap-3">
               <img
-                src={profile.avatar}
+                src="/logo.jpg"
                 alt={profile.name}
                 width={40}
                 height={40}

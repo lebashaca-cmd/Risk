@@ -35,7 +35,7 @@ export default function Navbar() {
 
       <nav className="hidden md:flex mx-auto mt-4 w-fit max-w-[calc(100%-2rem)] h-12 rounded-2xl bg-white/5 backdrop-blur-xl shadow-lg shadow-black/30 items-center px-3">
         <button onClick={() => handleNavigate("/")} className="cursor-pointer">
-          <img src={profile.avatar} alt={profile.name} width={32} height={32} className="h-8 w-8 rounded-md object-cover transition-transform duration-300 ease-in-out hover:scale-110" />
+          <img src="/logo.jpg" alt={profile.name} width={32} height={32} className="h-8 w-8 rounded-md object-cover transition-transform duration-300 ease-in-out hover:scale-110" />
         </button>
         <div className="mx-3 h-6 w-px bg-white/20" />
         <ExpandableTabs
@@ -61,7 +61,7 @@ export default function Navbar() {
       <div className="md:hidden relative w-full px-4 mt-4">
         <div className="flex items-center justify-between h-12 rounded-2xl bg-white/5 backdrop-blur-xl shadow-lg shadow-black/30 px-3">
           <button onClick={() => handleNavigate("/")} className="cursor-pointer">
-            <img src={profile.avatar} alt={profile.name} width={32} height={32} className="h-8 w-8 rounded-md object-cover transition-transform duration-300 ease-in-out hover:scale-110" />
+            <img src="/logo.jpg" alt={profile.name} width={32} height={32} className="h-8 w-8 rounded-md object-cover transition-transform duration-300 ease-in-out hover:scale-110" />
           </button>
           <button
             onClick={() => setMenuOpen((v) => !v)}

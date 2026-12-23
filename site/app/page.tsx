@@ -210,7 +210,7 @@ export default function HomePage() {
           <div className="space-y-5">
             <div className="flex justify-center mb-2">
               <img
-                src={profile.avatar}
+                src="/logo.jpg"
                 alt={profile.name}
                 width={112}
                 height={112}
