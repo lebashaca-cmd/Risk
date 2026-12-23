@@ -36,7 +36,7 @@ try:
     from cogs.log_tools import CATEGORIES as LOG_CATEGORIES
 except ImportError:  # log_tools.py missing or old
     LOG_CATEGORIES = {}
-from utils.helpers import ModError, explain_error
+from utils.helpers import ModError, Silent, explain_error
 from utils import ccactions
 from utils.store import JsonStore
 from utils.variables import catalog as variable_catalog, expand
@@ -234,6 +234,8 @@ class Dashboard(commands.Cog):
         staff = bool(perms and (perms.administrator or perms.manage_guild))
         if staff:
             return True
+        if config.get("all_disabled") == "quiet":
+            raise Silent()
         if config.get("all_disabled"):
             raise ModError("Commands are turned off in this server. Staff can turn them back on with `,enable`.")
         if root.name in config.get("disabled_commands", []):
@@ -439,15 +441,23 @@ class Dashboard(commands.Cog):
     @commands.command(name="disable", aliases=["disablecommands", "commandsoff"])
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
-    async def disable_all(self, ctx):
-        """Turns off every command for regular members in this server. Staff can still use them. Undo with ,enable."""
-        config = self.cfg(ctx.guild.id)
-        if config["all_disabled"]:
-            await ctx.reply("Commands are already turned off here. Use `,enable` to turn them back on.", mention_author=False)
+    async def disable_all(self, ctx, mode: str = None):
+        """Turns off every command for regular members in this server. Staff can still use them. Add quiet to send no replies at all. Undo with ,enable."""
+        quiet = (mode or "").lower() in ("quiet", "silent", "q")
+        if mode and not quiet:
+            await ctx.reply("Use `,disable` or `,disable quiet`.", mention_author=False)
             return
-        config["all_disabled"] = True
+        config = self.cfg(ctx.guild.id)
+        config["all_disabled"] = "quiet" if quiet else True
         self.store.save()
-        await ctx.reply("All commands are now turned off for members in this server. People with Manage Server can still use them. Use `,enable` to turn them back on.", mention_author=False)
+        if quiet:
+            # Quiet means no messages: a reaction confirms it instead.
+            try:
+                await ctx.message.add_reaction("\u2705")
+            except discord.HTTPException:
+                pass
+            return
+        await ctx.reply("All commands are now turned off for members in this server. People with Manage Server can still use them. Use `,enable` to turn them back on, or `,disable quiet` to stop replying to members.", mention_author=False)
 
     @commands.command(name="enable", aliases=["enablecommands", "commandson"])
     @commands.guild_only()
