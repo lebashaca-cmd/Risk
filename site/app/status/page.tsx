@@ -8,6 +8,7 @@ import { IoPeople } from "react-icons/io5";
 import { HiServer } from "react-icons/hi";
 import { FaWifi } from "react-icons/fa6";
 import { BsStack } from "react-icons/bs";
+import { IoMusicalNotes } from "react-icons/io5";
 
 interface ShardInfo {
   id: number;
@@ -17,7 +18,16 @@ interface ShardInfo {
   status?: string;
 }
 
+interface PlayingTrack {
+  title: string;
+  author: string;
+  url: string | null;
+  cover: string | null;
+  paused: boolean;
+}
+
 interface StatusData {
+  music?: { servers: number; tracks: PlayingTrack[] };
   status: string;
   latency: number;
   guilds: number;
@@ -114,6 +124,39 @@ function ShardRow({ shard }: { shard: ShardInfo }) {
   );
 }
 
+function NowPlayingCard({ track }: { track: PlayingTrack }) {
+  const [coverFailed, setCoverFailed] = useState(false);
+  return (
+    <div className="flex items-center gap-4 rounded-xl border border-[#b9a0ff]/15 bg-[#b9a0ff]/[0.02] p-3 hover:bg-[#b9a0ff]/[0.035] transition-colors">
+      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-[#b9a0ff]/20 bg-[#b9a0ff]/10">
+        {track.cover && !coverFailed ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={track.cover} alt="" referrerPolicy="no-referrer" loading="lazy" onError={() => setCoverFailed(true)} className="h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-[#b9a0ff]">
+            <IoMusicalNotes size={24} />
+          </div>
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-white" title={track.title}>{track.title}</p>
+        {track.author && <p className="truncate text-xs text-white/50">{track.author}</p>}
+        {track.paused && <p className="mt-0.5 text-[11px] text-white/40">Paused</p>}
+      </div>
+      {track.url && (
+        <a
+          href={track.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 rounded-lg border border-[#b9a0ff]/25 bg-[#b9a0ff]/10 px-3 py-1.5 text-xs font-medium text-[#d6c9ff] transition-colors hover:bg-[#b9a0ff]/20"
+        >
+          Listen
+        </a>
+      )}
+    </div>
+  );
+}
+
 export default function StatusPage() {
   const [data, setData] = useState<StatusData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -133,7 +176,7 @@ export default function StatusPage() {
 
   useEffect(() => {
     fetchStatus();
-    const id = setInterval(fetchStatus, 30000);
+    const id = setInterval(fetchStatus, 15000);
     return () => clearInterval(id);
   }, [fetchStatus]);
 
@@ -197,7 +240,7 @@ export default function StatusPage() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 sm:gap-5">
           <StatCard
             icon={<HiServer size={18} />}
             label="Total Guilds"
@@ -218,6 +261,12 @@ export default function StatusPage() {
             icon={<BsStack size={18} />}
             label="Shards"
             value={shardCount}
+          />
+          <StatCard
+            icon={<IoMusicalNotes size={18} />}
+            label="Playing music"
+            value={(data?.music?.servers ?? 0).toLocaleString()}
+            unit={(data?.music?.servers ?? 0) === 1 ? "server" : "servers"}
           />
         </div>
 
@@ -254,6 +303,26 @@ export default function StatusPage() {
               </div>
             )}
           </div>
+        </div>
+
+        <div className="w-full glass-panel p-6 sm:p-7">
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-[#b9a0ff]/10 rounded-lg text-[#b9a0ff] border border-[#b9a0ff]/20">
+                <IoMusicalNotes size={18} />
+              </div>
+              <h3 className="text-lg sm:text-xl font-semibold text-white">Now playing</h3>
+            </div>
+          </div>
+          {(data?.music?.tracks?.length ?? 0) > 0 ? (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {data!.music!.tracks.map((track, i) => (
+                <NowPlayingCard key={`${track.url ?? track.title}-${i}`} track={track} />
+              ))}
+            </div>
+          ) : (
+            <div className="py-6 text-center text-white/40 text-sm">Nothing is playing right now.</div>
+          )}
         </div>
 
       </div>

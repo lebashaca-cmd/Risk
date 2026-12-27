@@ -12,7 +12,10 @@ type BotStatus = {
   users?: number;
   servers?: { name: string; icon: string | null; members: number | null }[];
   profile?: Record<string, unknown> | null;
+  music?: { servers?: number; tracks?: { title?: string; author?: string; url?: string | null; cover?: string | null; paused?: boolean }[] };
 };
+
+const https = (u?: string | null) => (typeof u === "string" && u.startsWith("https://") ? u : null);
 
 export async function GET() {
   if (!botApiAvailable()) {
@@ -32,8 +35,18 @@ export async function GET() {
         users: data.users ?? 0,
         guildList: (data.servers ?? []).map((s) => ({ name: s.name, icon: s.icon, memberCount: s.members ?? 0 })),
         profile: data.profile ?? null,
+        music: {
+          servers: data.music?.servers ?? 0,
+          tracks: (data.music?.tracks ?? []).slice(0, 12).map((t) => ({
+            title: String(t.title ?? "Unknown").slice(0, 120),
+            author: String(t.author ?? "").slice(0, 80),
+            url: https(t.url),
+            cover: https(t.cover),
+            paused: !!t.paused,
+          })),
+        },
       },
-      { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120" } },
+      { headers: { "Cache-Control": "public, s-maxage=10, stale-while-revalidate=30" } },
     );
   } catch (e) {
     console.error("[api/status]", e);
