@@ -12,7 +12,7 @@ type BotStatus = {
   users?: number;
   servers?: { name: string; icon: string | null; members: number | null }[];
   profile?: Record<string, unknown> | null;
-  music?: { servers?: number; tracks?: { title?: string; author?: string; url?: string | null; cover?: string | null; paused?: boolean }[] };
+  music?: { servers?: number; tracks?: { title?: string; author?: string; url?: string | null; cover?: string | null; paused?: boolean; server?: string; serverIcon?: string | null; join?: string | null }[] };
 };
 
 const https = (u?: string | null) => (typeof u === "string" && u.startsWith("https://") ? u : null);
@@ -43,6 +43,9 @@ export async function GET() {
             url: https(t.url),
             cover: https(t.cover),
             paused: !!t.paused,
+            server: String(t.server ?? "").slice(0, 80),
+            serverIcon: https(t.serverIcon),
+            join: https(t.join),
           })),
         },
       },

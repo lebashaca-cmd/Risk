@@ -24,6 +24,9 @@ interface PlayingTrack {
   url: string | null;
   cover: string | null;
   paused: boolean;
+  server: string;
+  serverIcon: string | null;
+  join: string | null;
 }
 
 interface StatusData {
@@ -40,14 +43,16 @@ function StatCard({
   label,
   value,
   unit,
+  className = "",
 }: {
   icon: React.ReactNode;
   label: string;
   value: string | number;
   unit?: string;
+  className?: string;
 }) {
   return (
-    <div className="glass-panel p-5 transition-colors hover:bg-[#b9a0ff]/[0.02]">
+    <div className={`glass-panel p-5 transition-colors hover:bg-[#b9a0ff]/[0.02] ${className}`}>
       <div className="flex items-center gap-3 mb-4">
         <div className="p-2 rounded-lg bg-[#b9a0ff]/10 text-[#b9a0ff] border border-[#b9a0ff]/20">
           {icon}
@@ -141,7 +146,27 @@ function NowPlayingCard({ track }: { track: PlayingTrack }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-white" title={track.title}>{track.title}</p>
         {track.author && <p className="truncate text-xs text-white/50">{track.author}</p>}
-        {track.paused && <p className="mt-0.5 text-[11px] text-white/40">Paused</p>}
+        {track.server && (
+          <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[11px] text-white/45">
+            {track.serverIcon && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={track.serverIcon} alt="" referrerPolicy="no-referrer" loading="lazy" className="h-3.5 w-3.5 shrink-0 rounded-full" />
+            )}
+            <span className="truncate" title={track.server}>in {track.server}</span>
+            {track.join && (
+              <a
+                href={track.join}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 rounded border border-[#b9a0ff]/25 px-1.5 py-px text-[10px] text-[#d6c9ff] transition-colors hover:bg-[#b9a0ff]/15"
+              >
+                Join
+              </a>
+            )}
+            {track.paused && <span className="shrink-0 text-white/35">· Paused</span>}
+          </p>
+        )}
+        {!track.server && track.paused && <p className="mt-0.5 text-[11px] text-white/40">Paused</p>}
       </div>
       {track.url && (
         <a
@@ -240,7 +265,7 @@ export default function StatusPage() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-4 sm:gap-5">
           <StatCard
             icon={<HiServer size={18} />}
             label="Total Guilds"
@@ -263,6 +288,7 @@ export default function StatusPage() {
             value={shardCount}
           />
           <StatCard
+            className="sm:col-span-2"
             icon={<IoMusicalNotes size={18} />}
             label="Playing music"
             value={(data?.music?.servers ?? 0).toLocaleString()}
