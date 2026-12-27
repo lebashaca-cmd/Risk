@@ -608,7 +608,8 @@ class Music(commands.Cog, name="Music"):
         state.status_channel, state.status_text = (channel.id, text) if text is not None else (None, None)
 
     def now_playing(self, hidden=()):
-        """What is playing right now, for the website's status page: one entry per server, no server names."""
+        """What is playing right now, for the website's status page: one entry per server. The join link is only ever
+        the server's public vanity invite; Risk never creates invites for this."""
         found = []
         for guild_id, state in self.guilds.items():
             track = state.current
@@ -629,6 +630,9 @@ class Music(commands.Cog, name="Music"):
                 "url": uri if uri.startswith("https://") else None,
                 "cover": cover or None,
                 "paused": bool(player.is_paused),
+                "server": str(guild.name)[:80],
+                "serverIcon": guild.icon.replace(size=64, format="png").url if guild.icon else None,
+                "join": guild.vanity_url if getattr(guild, "vanity_url_code", None) else None,
             })
         return found
 

@@ -74,7 +74,7 @@ def bot_profile():
 
 
 def music_status():
-    """How many servers are playing music, and what (titles and links only, never server names)."""
+    """How many servers are playing music, and what (song, server name and the public vanity invite if the server has one)."""
     cog = bot.get_cog("Music")
     if cog is None or not hasattr(cog, "now_playing"):
         return {"servers": 0, "tracks": []}
