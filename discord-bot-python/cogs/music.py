@@ -607,6 +607,31 @@ class Music(commands.Cog, name="Music"):
             return
         state.status_channel, state.status_text = (channel.id, text) if text is not None else (None, None)
 
+    def now_playing(self, hidden=()):
+        """What is playing right now, for the website's status page: one entry per server, no server names."""
+        found = []
+        for guild_id, state in self.guilds.items():
+            track = state.current
+            if track is None or str(guild_id) in hidden:
+                continue
+            guild = self.bot.get_guild(guild_id)
+            player = guild.voice_client if guild else None
+            if not isinstance(player, pomice.Player) or not (player.is_playing or player.is_paused):
+                continue
+            uri = str(track.uri or "")
+            cover = str(track.thumbnail or "")
+            if not cover.startswith("https://"):
+                video = re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/)([\w-]{11})", uri)
+                cover = f"https://i.ytimg.com/vi/{video.group(1)}/hqdefault.jpg" if video else ""
+            found.append({
+                "title": str(track.title or "Unknown")[:120],
+                "author": str(track.author or "")[:80],
+                "url": uri if uri.startswith("https://") else None,
+                "cover": cover or None,
+                "paused": bool(player.is_paused),
+            })
+        return found
+
     def status_for(self, track):
         title = track.title[:150]
         return f"🎵 {title}" + (f" - {track.author[:60]}" if track.author and track.author.lower() not in title.lower() else "")

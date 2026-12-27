@@ -73,6 +73,20 @@ def bot_profile():
     }
 
 
+def music_status():
+    """How many servers are playing music, and what (titles and links only, never server names)."""
+    cog = bot.get_cog("Music")
+    if cog is None or not hasattr(cog, "now_playing"):
+        return {"servers": 0, "tracks": []}
+    hidden = {s.strip() for s in os.getenv("HIDE_SERVER_IDS", "").split(",") if s.strip()}
+    try:
+        tracks = cog.now_playing(hidden)
+    except Exception as e:  # the status page must never break because of music
+        print(f"[status] music info failed: {e}")
+        return {"servers": 0, "tracks": []}
+    return {"servers": len(tracks), "tracks": tracks[:12]}
+
+
 async def status_handler(request):
     latency = bot.latency
     online = bot.is_ready() and not math.isnan(latency) and not math.isinf(latency)
@@ -84,6 +98,7 @@ async def status_handler(request):
         "servers": public_servers() if online else [],
         "users": sum(g.member_count or 0 for g in bot.guilds) if online else 0,
         "profile": bot_profile(),
+        "music": music_status() if online else {"servers": 0, "tracks": []},
     }
     return web.json_response(data, headers={"Access-Control-Allow-Origin": "*"})
 
