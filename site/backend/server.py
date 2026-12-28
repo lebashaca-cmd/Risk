@@ -68,6 +68,10 @@ def load_env_file(path):
 load_env_file(ROOT / ".env")
 
 
+DEFAULT_INVITE_URL = "https://discord.com/oauth2/authorize?client_id=1557594467551412356&scope=bot+applications.commands&permissions=1099931184342"
+DEFAULT_SUPPORT_URL = "https://discord.gg/sW77NswAkc"
+
+
 def env(name, default=""):
     return (os.getenv(name) or default).strip()
 
@@ -78,8 +82,8 @@ class Settings:
         self.name = env("SITE_NAME", "Risk")
         self.status_url = env("BOT_STATUS_URL")
         self.client_id = env("CLIENT_ID")
-        self.invite_url = env("INVITE_URL")
-        self.support_url = env("SUPPORT_URL")
+        self.invite_url = env("INVITE_URL", DEFAULT_INVITE_URL)
+        self.support_url = env("SUPPORT_URL", DEFAULT_SUPPORT_URL)
         self.contact_email = env("CONTACT_EMAIL")
         self.security_contact = env("SECURITY_CONTACT")
         self.deletion_webhook = env("DELETION_WEBHOOK_URL")
