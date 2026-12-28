@@ -3,6 +3,7 @@
 import { useEffect, useRef, ReactNode } from "react";
 import Link from "next/link";
 import { IoDocumentText } from "react-icons/io5";
+import { SUPPORT_URL } from "@/lib/links";
 
 function FadeIn({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -190,12 +191,12 @@ export default function TermsPage() {
           <div className="glass-panel p-7 text-sm text-white/55 leading-relaxed">
             If you have any questions about these terms, please reach out to us at{" "}
             <Link
-              href="https://discord.gg/vdwDd8HzR2"
+              href={SUPPORT_URL}
               target="_blank"
               rel="noreferrer"
               className="text-[#b9a0ff] hover:text-white transition-colors"
             >
-              discord.gg/vdwDd8HzR2
+              discord.gg/sW77NswAkc
             </Link>
             .
           </div>

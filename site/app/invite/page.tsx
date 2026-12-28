@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
+import { INVITE_URL } from "@/lib/links";
 
 export default function InvitePage() {
-  redirect("https://discord.com/oauth2/authorize?client_id=1512224590078935252&permissions=8&integration_type=0&scope=bot");
+  redirect(INVITE_URL);
 }

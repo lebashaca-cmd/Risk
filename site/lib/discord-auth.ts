@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { encodeSessionCookie, SESSION_COOKIE, sessionStore } from "@/lib/session";
 
-const DEFAULT_DISCORD_CLIENT_ID = "1512224590078935252";
+const DEFAULT_DISCORD_CLIENT_ID = "1557594467551412356";
 
 export function getDiscordClientId(): string {
   return process.env.DISCORD_CLIENT_ID?.trim() || DEFAULT_DISCORD_CLIENT_ID;
