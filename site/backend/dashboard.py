@@ -40,12 +40,13 @@ USER_AGENT = {"User-Agent": "DiscordBot (https://github.com/lebashaca-cmd/Risk, 
 
 
 class Session:
-    __slots__ = ("user", "guilds", "expires", "account")
+    __slots__ = ("user", "guilds", "expires", "account", "owner")
 
     def __init__(self, user, guilds):
         self.user = user
         self.guilds = guilds
         self.account = None
+        self.owner = None  # None: not asked yet, True/False once the bot has said
         self.expires = time.time() + SESSION_TTL
 
 
@@ -458,6 +459,18 @@ class Dashboard:
         self.presence[key] = (time.monotonic(), found)
         return found
 
+    async def can_open(self, request, session, gid):
+        """Managers open their own servers; the bot's owner opens any server the bot is in."""
+        if gid in session.guilds:
+            return True
+        if session.owner is None:
+            status, _ = await self.ask_bot(request, "GET", "owner/guilds", session.user["id"])
+            if status == 200:
+                session.owner = True
+            elif status == 403:
+                session.owner = False
+        return session.owner is True
+
     def invite_for(self, guild_id):
         base = self.settings.invite()
         if not base:
@@ -477,12 +490,24 @@ class Dashboard:
             info = session.guilds[gid]
             guilds.append({**info, "botPresent": None if present is None else gid in present, "invite": None if present is not None and gid in present else self.invite_for(gid)})
         guilds.sort(key=lambda g: (g["botPresent"] is not True, g["name"].lower()))
-        return self.reply({"enabled": True, "user": session.user, "guilds": guilds, "botReachable": present is not None})
+        payload = {"enabled": True, "user": session.user, "guilds": guilds, "botReachable": present is not None}
+        if session.owner is not False:
+            status, owned = await self.ask_bot(request, "GET", "owner/guilds", session.user["id"])
+            if status == 200:
+                session.owner = True
+                mine = set(session.guilds)
+                payload["botGuilds"] = [
+                    {"id": g["id"], "name": g.get("name", ""), "icon": g.get("icon"), "members": g.get("members"), "botPresent": True, "invite": None}
+                    for g in owned.get("guilds", []) if isinstance(g, dict) and isinstance(g.get("id"), str) and g["id"] not in mine
+                ]
+            elif status == 403:
+                session.owner = False
+        return self.reply(payload)
 
     async def guild_settings(self, request):
         _, session = self.require(request)
         gid = request.match_info["gid"]
-        if gid not in session.guilds:
+        if not await self.can_open(request, session, gid):
             raise web.HTTPForbidden(reason="You don't manage that server.")
         status, payload = await self.ask_bot(request, "GET", f"guild/{gid}", session.user["id"])
         return self.reply(payload, status)
@@ -491,7 +516,7 @@ class Dashboard:
         self.check_write(request)
         _, session = self.require(request)
         gid, section = request.match_info["gid"], request.match_info["section"]
-        if gid not in session.guilds:
+        if not await self.can_open(request, session, gid):
             raise web.HTTPForbidden(reason="You don't manage that server.")
         if section not in SECTIONS:
             raise web.HTTPNotFound(reason="Unknown settings section.")
@@ -510,7 +535,7 @@ class Dashboard:
         self.check_write(request)
         _, session = self.require(request)
         gid = request.match_info["gid"]
-        if gid not in session.guilds:
+        if not await self.can_open(request, session, gid):
             raise web.HTTPForbidden(reason="You don't manage that server.")
         if request.content_length is not None and request.content_length > PROFILE_MAX:
             raise web.HTTPRequestEntityTooLarge(max_size=PROFILE_MAX, actual_size=request.content_length)

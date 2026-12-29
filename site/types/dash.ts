@@ -34,12 +34,15 @@ export interface DashGuildCard {
   icon: string | null;
   botPresent: boolean | null;
   invite: string | null;
+  members?: number | null;
 }
 
 export interface MePayload {
   enabled: boolean;
   user: DashUser | null;
   guilds: DashGuildCard[];
+  /** Only for the bot owner: every other server Risk is in. */
+  botGuilds?: DashGuildCard[];
   botReachable?: boolean;
 }
 

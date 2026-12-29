@@ -120,7 +120,7 @@ function ServerCard({ g }: { g: DashGuildCard }) {
       <Avatar url={g.icon} name={g.name} />
       <div className="min-w-0 flex-1">
         <strong className="block truncate">{g.name}</strong>
-        <span className="text-sm text-white/45">{g.botPresent === true ? "Risk is here" : g.botPresent === false ? "Risk isn't here yet" : "Status unknown"}</span>
+        <span className="text-sm text-white/45">{g.members ? `${g.members.toLocaleString()} members` : g.botPresent === true ? "Risk is here" : g.botPresent === false ? "Risk isn't here yet" : "Status unknown"}</span>
       </div>
     </>
   );
@@ -134,6 +134,7 @@ export default function Dashboard({ guildId }: { guildId: string | null }) {
   const [me, setMe] = useState<MePayload | null>(null);
   const [payload, setPayload] = useState<GuildPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState("");
   const [reason] = useState<string | null>(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("login")));
 
   useEffect(() => {
@@ -171,10 +172,27 @@ export default function Dashboard({ guildId }: { guildId: string | null }) {
           <h1 className="text-2xl font-semibold">Your servers</h1>
           <AccountBar me={me} />
           {me.botReachable === false && <Notice>Risk is offline right now, so server status can&apos;t be checked. Servers are listed anyway.</Notice>}
-          {me.guilds.length === 0 ? (
+          {me.guilds.length === 0 && !me.botGuilds?.length ? (
             <Notice>You don&apos;t manage any servers. You need the Manage Server permission to change Risk&apos;s settings.</Notice>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{me.guilds.map((g) => <ServerCard key={g.id} g={g} />)}</div>
+          )}
+          {me.botGuilds && me.botGuilds.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-lg font-semibold">All servers Risk is in <span className="text-sm font-normal text-white/45">({me.botGuilds.length}, owner only)</span></h2>
+                <input
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                  placeholder="Search servers"
+                  aria-label="Search servers"
+                  className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm outline-none focus:border-[#b9a0ff]/50 sm:w-64"
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {me.botGuilds.filter((g) => !filter || g.name.toLowerCase().includes(filter.toLowerCase()) || g.id.includes(filter)).slice(0, 120).map((g) => <ServerCard key={g.id} g={g} />)}
+              </div>
+            </section>
           )}
           <p className="text-xs text-white/35">Only servers where you are the owner or have Manage Server or Administrator are listed. If a server is missing, sign out and back in to refresh the list.</p>
         </div>

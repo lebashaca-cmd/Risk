@@ -387,7 +387,30 @@ class Dashboard(commands.Cog):
     def guild_card(self, guild):
         return {"id": str(guild.id), "name": guild.name, "icon": guild.icon.replace(size=128, format="png").url if guild.icon else None, "members": guild.member_count}
 
+    async def is_bot_owner(self, user_id):
+        """The bot's owners (OWNER_IDS or the Discord application's owner) may open any server's dashboard."""
+        ids = {i.strip() for i in os.getenv("OWNER_IDS", "").replace(";", ",").split(",") if i.strip()}
+        if str(user_id) in ids:
+            return True
+        try:
+            return bool(await self.bot.is_owner(discord.Object(id=user_id)))
+        except Exception:
+            return False
+
     async def authorize(self, guild, user_id):
+        if await self.is_bot_owner(user_id):
+            member = guild.get_member(user_id)
+            if member is None:
+                try:
+                    member = await guild.fetch_member(user_id)
+                except discord.HTTPException:
+                    member = None
+            if member is None:
+                try:
+                    member = self.bot.get_user(user_id) or await self.bot.fetch_user(user_id)
+                except discord.HTTPException:
+                    member = discord.Object(id=user_id)
+            return member
         member = guild.get_member(user_id)
         if member is None:
             try:
@@ -1223,6 +1246,13 @@ class Dashboard(commands.Cog):
             body = await self.read_json(request)
             ids = [as_snowflake(i, "Server id") for i in as_list(body.get("ids", []), "Server ids", 200)]
             return {"guilds": [self.guild_card(g) for g in (self.bot.get_guild(i) for i in ids) if g is not None]}
+
+        if parts == ["owner", "guilds"] and method == "GET":
+            owner_id = as_snowflake(request.headers.get("X-Dashboard-User", ""), "User id")
+            if not await self.is_bot_owner(owner_id):
+                raise ApiError(403, "Only the bot's owner can list every server.")
+            cards = [self.guild_card(g) for g in sorted(self.bot.guilds, key=lambda g: g.member_count or 0, reverse=True)]
+            return {"guilds": cards[:2000]}
 
         if len(parts) < 2 or parts[0] != "guild":
             raise ApiError(404, "Not found.")
