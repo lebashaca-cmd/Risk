@@ -1,5 +1,6 @@
 "use client";
 
+import { PlasmaBackground } from "@/components/background/PlasmaBackground";
 import { useBotProfile } from "@/lib/use-bot-profile";
 import Link from "next/link";
 import { SiDiscord } from "react-icons/si";
@@ -191,18 +192,12 @@ export default function HomePage() {
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[#0b0a10]"
           aria-hidden="true"
         >
+          <PlasmaBackground className="absolute inset-0 opacity-90" />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "radial-gradient(50% 42% at 50% 0%, rgba(125,90,240,0.42), transparent 72%), radial-gradient(36% 30% at 88% 30%, rgba(157,123,255,0.16), transparent 70%), radial-gradient(30% 28% at 6% 55%, rgba(109,79,224,0.14), transparent 72%)",
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to bottom, rgba(11,10,16,0) 0%, rgba(11,10,16,0.3) 45%, #0b0a10 88%, #0b0a10 100%)",
+                "linear-gradient(to bottom, rgba(11,10,16,0.25) 0%, rgba(11,10,16,0.35) 40%, #0b0a10 92%, #0b0a10 100%)",
             }}
           />
         </div>

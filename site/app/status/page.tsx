@@ -1,6 +1,6 @@
 "use client";
 
-import { Stars } from "@/components/background/Stars";
+import { PlasmaBackground } from "@/components/background/PlasmaBackground";
 import { useEffect, useState, useCallback } from "react";
 import { Server, Users, Wifi, Layers } from "lucide-react";
 import Loader from "@/components/loading/Loader";
@@ -226,7 +226,10 @@ export default function StatusPage() {
 
   return (
     <main className="relative flex min-h-screen items-start justify-center px-4 z-10 py-20 sm:py-24">
-      <Stars />
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#0b0a10]" aria-hidden="true">
+        <PlasmaBackground className="absolute inset-0 opacity-70" />
+        <div className="absolute inset-0 bg-[#0b0a10]/55" />
+      </div>
       <div className="flex flex-col gap-6 sm:gap-8 max-w-6xl w-full">
         <div className="w-full">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

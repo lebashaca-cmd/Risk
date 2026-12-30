@@ -1,6 +1,6 @@
 "use client";
 
-import { Stars } from "@/components/background/Stars";
+import { PlasmaBackground } from "@/components/background/PlasmaBackground";
 import { Command } from "@/types/commands";
 import { CommandCard } from "@/components/commands";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -110,7 +110,10 @@ export default function CommandsPage() {
 
   return (
     <main className="relative pt-6 pb-16">
-      <Stars />
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#0b0a10]" aria-hidden="true">
+        <PlasmaBackground className="absolute inset-0 opacity-70" />
+        <div className="absolute inset-0 bg-[#0b0a10]/55" />
+      </div>
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
